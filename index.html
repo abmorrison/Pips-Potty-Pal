@@ -1155,6 +1155,31 @@
        * PIP'S POTTY PAL — COMPLETE INTERACTIVE APPLICATION
        *************************************************************************/
 
+      // 0. BUILT-IN GITHUB REPOSITORY ASSETS (Option B: Shared across iPad, iPhone & Laptop!)
+      // Upload your .glb or .png/.jpg files into the same GitHub folder as index.html,
+      // then list their exact filenames below (e.g. './pip.glb' or './wings.png').
+      const REPO_DEFAULT_ASSETS = {
+        // Optional Pip Character files in your GitHub repo (leave null to use built-in or uploaded Pip):
+        pipIdleGlb: null,    // e.g. './pip-idle.glb'
+        pipEatingGlb: null,  // e.g. './pip-eating.glb'
+        pipTickledGlb: null, // e.g. './pip-tickled.glb'
+        pip2dImage: null,    // e.g. './pip.png'
+
+        // Optional Dress-Up items in your GitHub repo:
+        // Example: { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: './wings.png' },
+        // Example: { id: 'repo_crown', name: 'Princess Crown', type: '3d', url: './crown.glb' },
+        dressUpItems: [],
+
+        // Optional Bedroom Decor items in your GitHub repo:
+        // Example: { id: 'repo_bed1', label: 'Cozy Bear Bed', url: './bed.png' }
+        bedroomDecor: {
+          bed: [],
+          rug: [],
+          chair: [],
+          toy: [],
+        },
+      };
+
       // 1. Catalog Data: Bedroom Pastel Walls, Wood Floors, Decor Slots & 16 Stickers
       const BEDROOM_WALLS = [
         { id: 'sky_pastel', name: 'Sky Blue', top: '#cfefff', panel: '#a8dcf7', trim: '#82bfe0', cost: 0 },
@@ -1438,6 +1463,47 @@
             };
             img.src = pip2dUrl;
           }
+        }
+
+        // Load any repo-hosted default Pip assets (Option B: shared across all devices)
+        await loadRepoDefaultPipAssets();
+      }
+
+      async function loadRepoDefaultPipAssets() {
+        try {
+          if (!appState.hasCustomPipGlb && REPO_DEFAULT_ASSETS.pipIdleGlb) {
+            const res = await fetch(REPO_DEFAULT_ASSETS.pipIdleGlb);
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              const ok = await parseAndMountPipGlb(buf, true);
+              if (ok) appState.pipRenderMode = '3d';
+            }
+          }
+          if (!appState.hasCustomEatingPipGlb && REPO_DEFAULT_ASSETS.pipEatingGlb) {
+            const res = await fetch(REPO_DEFAULT_ASSETS.pipEatingGlb);
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              await parseAndMountEatingPipGlb(buf, true);
+            }
+          }
+          if (!appState.hasCustomTickledPipGlb && REPO_DEFAULT_ASSETS.pipTickledGlb) {
+            const res = await fetch(REPO_DEFAULT_ASSETS.pipTickledGlb);
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              await parseAndMountTickledPipGlb(buf, true);
+            }
+          }
+          if (!appState.hasCustomPip2D && !REPO_DEFAULT_ASSETS.pipIdleGlb && REPO_DEFAULT_ASSETS.pip2dImage) {
+            const cleanUrl = await processImageWithTransparentWhite(REPO_DEFAULT_ASSETS.pip2dImage);
+            const img = new Image();
+            img.onload = () => {
+              customPip2DImage = img;
+              appState.pipRenderMode = '2d';
+            };
+            img.src = cleanUrl;
+          }
+        } catch (err) {
+          console.warn('Could not load one or more REPO_DEFAULT_ASSETS for Pip:', err);
         }
       }
       restorePersistedAssets();
@@ -3948,8 +4014,21 @@
 
       // 17. Restore Persisted Custom 2D Decor & Dress-Up Assets & Boot App
       async function restoreCustomUploadedAssets() {
+        // 1. Register any repo-hosted Bedroom Decor items (Option B)
         for (const cat of ['bed', 'rug', 'chair', 'toy']) {
+          const repoList = (REPO_DEFAULT_ASSETS.bedroomDecor && REPO_DEFAULT_ASSETS.bedroomDecor[cat]) || [];
+          for (const rItem of repoList) {
+            if (!appState.customDecorLibrary[cat].some((x) => x.id === rItem.id)) {
+              appState.customDecorLibrary[cat].push({ id: rItem.id, label: rItem.label, isRepoAsset: true });
+            }
+            const cleanUrl = await processImageWithTransparentWhite(rItem.url);
+            const img = new Image();
+            img.src = cleanUrl;
+            customDecorImagesCache[rItem.id] = img;
+          }
+
           for (const item of appState.customDecorLibrary[cat] || []) {
+            if (item.isRepoAsset) continue;
             const url = await loadBinaryAsset(item.id);
             if (url) {
               const img = new Image();
@@ -3959,7 +4038,45 @@
           }
         }
 
+        // 2. Register any repo-hosted Dress-Up items (Option B)
+        for (const rDu of REPO_DEFAULT_ASSETS.dressUpItems || []) {
+          if (!appState.customDressUpItems.some((x) => x.id === rDu.id)) {
+            appState.customDressUpItems.push({
+              id: rDu.id,
+              name: rDu.name,
+              type: rDu.type,
+              isRepoAsset: true,
+            });
+          }
+          try {
+            if (rDu.type === '3d') {
+              const res = await fetch(rDu.url);
+              if (res.ok) {
+                const buf = await res.arrayBuffer();
+                const loader = new THREE.GLTFLoader();
+                loader.parse(buf, '', (gltf) => {
+                  normalizeModelToUnitBox(gltf.scene, 1.35);
+                  customDressUpAssetsCache[rDu.id] = {
+                    type: '3d',
+                    zData: extractWireframePolygonsFromGltf(gltf.scene),
+                    cache: { key: '', canvas: null },
+                  };
+                });
+              }
+            } else {
+              const cleanUrl = await processImageWithTransparentWhite(rDu.url);
+              const img = new Image();
+              img.src = cleanUrl;
+              customDressUpAssetsCache[rDu.id] = { type: '2d', img };
+            }
+          } catch (e) {
+            console.warn('Could not load repo dress-up asset:', rDu.url, e);
+          }
+        }
+
+        // 3. Restore browser-uploaded Dress-Up items from IndexedDB
         for (const item of appState.customDressUpItems || []) {
+          if (item.isRepoAsset) continue;
           const stored = await loadBinaryAsset(item.id);
           if (!stored) continue;
           if (item.type === '3d' && stored instanceof ArrayBuffer) {
@@ -3978,6 +4095,8 @@
             customDressUpAssetsCache[item.id] = { type: '2d', img };
           }
         }
+
+        updateAllUI();
       }
 
       initThreeStage();
