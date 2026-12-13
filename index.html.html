@@ -1,0 +1,3991 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pip's Potty Pal — Interactive 3D & 2D Potty Training Helper</title>
+    <!-- Google Fonts: Fredoka & Nunito for warm storybook legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Three.js & GLTFLoader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <style>
+      :root {
+        --bg-cream: #fef7eb;
+        --bg-peach: #fde8cd;
+        --card-white: #ffffff;
+        --ink-brown: #473325;
+        --ink-soft: #755b48;
+        --sky-blue: #4db8e8;
+        --sky-deep: #248ec2;
+        --grass-green: #58c27d;
+        --grass-deep: #379c5b;
+        --sun-yellow: #ffca3a;
+        --sun-deep: #e69d00;
+        --berry-pink: #ff6f91;
+        --berry-deep: #d9486c;
+        --lavender: #9b7ede;
+        --lavender-deep: #7254b8;
+        --border-warm: #ebd5b9;
+        --shadow-soft: 0 10px 26px rgba(71, 51, 37, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Nunito', sans-serif;
+        background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-peach) 100%);
+        color: var(--ink-brown);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, .font-display {
+        font-family: 'Fredoka', sans-serif;
+      }
+
+      /* Top Header */
+      .app-header {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 14px 18px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-pill {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card-white);
+        padding: 8px 18px 8px 10px;
+        border-radius: 999px;
+        border: 3px solid var(--border-warm);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .brand-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffe6a3, #f3a847);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+        border: 2px solid #d48224;
+      }
+
+      .header-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .star-counter-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff9db;
+        border: 3px solid #ffd43b;
+        color: #7c5800;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        padding: 8px 16px;
+        border-radius: 999px;
+        box-shadow: 0 4px 0 #f59f00;
+      }
+
+      /* Tactile Bubble Buttons */
+      .btn-bubble {
+        font-family: 'Fredoka', sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        border-radius: 999px;
+        padding: 10px 18px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+        user-select: none;
+      }
+
+      .btn-bubble:hover {
+        filter: brightness(1.04);
+      }
+
+      .btn-bubble:active {
+        transform: translateY(3px);
+      }
+
+      .btn-sky {
+        background: linear-gradient(180deg, #62c6f2, var(--sky-blue));
+        color: #ffffff;
+        box-shadow: 0 5px 0 var(--sky-deep);
+      }
+
+      .btn-grass {
+        background: linear-gradient(180deg, #6ed491, var(--grass-green));
+        color: #ffffff;
+        box-shadow: 0 5px 0 var(--grass-deep);
+      }
+
+      .btn-sun {
+        background: linear-gradient(180deg, #ffd859, var(--sun-yellow));
+        color: #5a3c00;
+        box-shadow: 0 5px 0 var(--sun-deep);
+      }
+
+      .btn-berry {
+        background: linear-gradient(180deg, #ff87a3, var(--berry-pink));
+        color: #ffffff;
+        box-shadow: 0 5px 0 var(--berry-deep);
+      }
+
+      .btn-lavender {
+        background: linear-gradient(180deg, #b197fc, var(--lavender));
+        color: #ffffff;
+        box-shadow: 0 5px 0 var(--lavender-deep);
+      }
+
+      .btn-cream {
+        background: #ffffff;
+        color: var(--ink-brown);
+        border: 2px solid var(--border-warm);
+        box-shadow: 0 4px 0 #dcc2a3;
+      }
+
+      .btn-rainbow {
+        background: linear-gradient(
+          115deg,
+          #ff5964 0%,
+          #ff9f1c 22%,
+          #ffca3a 42%,
+          #38b000 64%,
+          #3a86ff 82%,
+          #8338ec 100%
+        );
+        color: #ffffff;
+        text-shadow: 0 1.5px 3px rgba(35, 18, 45, 0.72);
+        border: 2px solid rgba(255, 255, 255, 0.75);
+        box-shadow: 0 5px 0 #562c85;
+      }
+
+      /* Main Layout */
+      .main-grid {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 8px 18px 34px;
+        display: grid;
+        grid-template-columns: 1fr 370px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 980px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Stage Card */
+      .stage-card {
+        background: var(--card-white);
+        border-radius: 30px;
+        border: 4px solid var(--border-warm);
+        box-shadow: var(--shadow-soft);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .room-tabs-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .room-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .room-tab {
+        font-family: 'Fredoka', sans-serif;
+        font-size: 1rem;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: 2px solid var(--border-warm);
+        background: #fdf6ec;
+        color: var(--ink-soft);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .room-tab.active {
+        background: var(--sun-yellow);
+        border-color: var(--sun-deep);
+        color: #4d3200;
+        box-shadow: 0 3px 0 var(--sun-deep);
+      }
+
+      /* Stage Viewport */
+      .stage-viewport {
+        position: relative;
+        width: 100%;
+        height: 455px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 3px solid #e6ceb0;
+        background: #e8f7ff;
+        touch-action: none;
+        user-select: none;
+      }
+
+      @media (max-width: 640px) {
+        .stage-viewport {
+          height: 365px;
+        }
+      }
+
+      #bg2dCanvas,
+      #webglCanvas,
+      #stickerBookCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      #webglCanvas {
+        pointer-events: none;
+      }
+
+      #stickerBookCanvas {
+        display: none;
+        cursor: grab;
+      }
+
+      /* Speech Bubble inside top of stage */
+      .pip-speech-bubble {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 88%;
+        background: rgba(255, 255, 255, 0.95);
+        border: 3px solid #ffd43b;
+        border-radius: 22px;
+        padding: 8px 18px;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 1.05rem;
+        color: var(--ink-brown);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        z-index: 6;
+        pointer-events: none;
+      }
+
+      .arrange-badge {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        background: rgba(71, 51, 37, 0.88);
+        color: #fff;
+        font-size: 0.84rem;
+        padding: 6px 12px;
+        border-radius: 999px;
+        z-index: 7;
+        display: none;
+      }
+
+      /* Compact Sitting Bar BELOW Stage (never obscures bathroom) */
+      .sitting-bar {
+        display: none;
+        background: #fff9e6;
+        border: 3px solid #ffd43b;
+        border-radius: 20px;
+        padding: 10px 14px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .sitting-bar.visible {
+        display: flex;
+      }
+
+      /* Action Dock below Stage */
+      .action-dock {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .action-dock {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* Bedroom Decor Shop & Sticker Book Sub-panel */
+      .sub-shelf {
+        background: #fdf6ec;
+        border: 2px solid var(--border-warm);
+        border-radius: 22px;
+        padding: 12px;
+      }
+
+      .decor-cat-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .decor-cat-btn {
+        font-family: 'Fredoka', sans-serif;
+        font-size: 0.9rem;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 2px solid var(--border-warm);
+        background: #ffffff;
+        color: var(--ink-brown);
+        cursor: pointer;
+      }
+
+      .decor-cat-btn.active {
+        background: var(--sky-blue);
+        border-color: var(--sky-deep);
+        color: #ffffff;
+      }
+
+      .decor-items-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .decor-item-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 16px;
+        border: 2px solid var(--border-warm);
+        background: #ffffff;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 800;
+        font-size: 0.88rem;
+        color: var(--ink-brown);
+        cursor: pointer;
+        transition: transform 0.1s ease, border-color 0.15s ease;
+      }
+
+      .decor-item-btn.is-selected {
+        border-color: var(--grass-green);
+        background: #f0fdf4;
+        box-shadow: 0 3px 0 var(--grass-deep);
+      }
+
+      .decor-cost-pill {
+        font-family: 'Fredoka', sans-serif;
+        font-size: 0.78rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fff3bf;
+        color: #8f5d00;
+      }
+
+      /* Right Sidebar Cards */
+      .sidebar-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .side-card {
+        background: var(--card-white);
+        border-radius: 26px;
+        border: 3px solid var(--border-warm);
+        box-shadow: var(--shadow-soft);
+        padding: 16px;
+      }
+
+      .side-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Dress Up Chips */
+      .wardrobe-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .wardrobe-btn {
+        padding: 9px 10px;
+        border-radius: 16px;
+        border: 2px solid var(--border-warm);
+        background: #fdf8f0;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 800;
+        font-size: 0.88rem;
+        color: var(--ink-brown);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .wardrobe-btn.equipped {
+        background: #e7f5ff;
+        border-color: var(--sky-blue);
+        color: #0b5377;
+      }
+
+      /* Treats Grid */
+      .treats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .treat-btn {
+        padding: 8px 10px;
+        border-radius: 16px;
+        border: 2px solid var(--border-warm);
+        background: #fffdf7;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 800;
+        font-size: 0.86rem;
+        color: var(--ink-brown);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        transition: transform 0.1s ease, box-shadow 0.12s ease;
+        box-shadow: 0 3px 0 #e6ccb0;
+      }
+
+      .treat-btn:active {
+        transform: translateY(2px);
+      }
+
+      /* Sticker Grid */
+      .sticker-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .sticker-slot {
+        aspect-ratio: 1;
+        border-radius: 16px;
+        border: 2px dashed #d8bfa0;
+        background: #fcf6ed;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.65rem;
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.12s ease;
+      }
+
+      .sticker-slot.unlocked {
+        border-style: solid;
+        border-color: #ffd43b;
+        background: #fffdf5;
+        box-shadow: 0 3px 0 #f1c40f;
+      }
+
+      .sticker-slot.unlocked:hover {
+        transform: scale(1.06);
+      }
+
+      .sticker-slot.locked {
+        opacity: 0.48;
+        filter: grayscale(0.85);
+      }
+
+      /* Parent Portal Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(45, 30, 18, 0.62);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 60;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-panel {
+        background: #fffdf9;
+        border: 4px solid var(--border-warm);
+        border-radius: 28px;
+        max-width: 960px;
+        width: 100%;
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: 20px;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+      }
+
+      .portal-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+        margin-top: 14px;
+      }
+
+      @media (max-width: 820px) {
+        .portal-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .portal-box {
+        background: #fdf6ec;
+        border: 2px solid var(--border-warm);
+        border-radius: 20px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .portal-preview-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        min-height: 230px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 3px solid #dcc2a3;
+        background: #e6f6ff;
+      }
+
+      #portalPreviewCanvas,
+      #portalPreview3dCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      #portalPreview3dCanvas {
+        pointer-events: none;
+      }
+
+      .slider-row {
+        display: grid;
+        grid-template-columns: 95px 1fr 48px;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .slider-row input[type='range'] {
+        width: 100%;
+        accent-color: var(--sky-deep);
+      }
+
+      /* Potty Reminder Banner Modal */
+      .reminder-card {
+        background: #ffffff;
+        border: 4px solid #ffd43b;
+        border-radius: 30px;
+        max-width: 440px;
+        width: 100%;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
+      }
+
+      /* Toast Notification */
+      .toast-pill {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(90px);
+        background: #3b281c;
+        color: #ffffff;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 1rem;
+        padding: 11px 22px;
+        border-radius: 999px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        z-index: 90;
+        opacity: 0;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        pointer-events: none;
+      }
+
+      .toast-pill.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-pill">
+        <div class="brand-avatar">🐻</div>
+        <div>
+          <h1 style="margin: 0; font-size: 1.35rem; line-height: 1.1">Pip's Potty Pal</h1>
+          <div style="font-size: 0.82rem; color: var(--ink-soft); font-weight: 700">
+            Friendly Potty Routine &amp; Storybook Playroom
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="star-counter-pill" title="Star Rewards Earned">
+          <span>⭐</span>
+          <span id="headerStarCount">5</span>
+          <span>Stars</span>
+        </div>
+        <button id="btnTriggerReminder" type="button" class="btn-bubble btn-rainbow">
+          ⏰ Potty Check-In
+        </button>
+        <button id="btnOpenParentPortal" type="button" class="btn-bubble btn-cream">
+          🔒 Parent Portal
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Grid -->
+    <main class="main-grid">
+      <!-- Left: Storybook Stage + Controls -->
+      <section class="stage-card">
+        <div class="room-tabs-row">
+          <div class="room-tabs">
+            <button id="tabBathroom" type="button" class="room-tab active">
+              🚽 Bathroom
+            </button>
+            <button id="tabBedroom" type="button" class="room-tab">
+              🛏️ Bedroom
+            </button>
+            <button id="tabStickerBook" type="button" class="room-tab">
+              📖 Sticker Book
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button id="btnToggleArrange" type="button" class="btn-bubble btn-cream" style="padding: 7px 13px; font-size: 0.88rem">
+              ✋ Arrange &amp; Resize
+            </button>
+            <button id="btnMuteAudio" type="button" class="btn-bubble btn-cream" style="padding: 7px 13px; font-size: 0.88rem">
+              🔊 Sound On
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage Viewport -->
+        <div id="stageViewport" class="stage-viewport">
+          <canvas id="bg2dCanvas"></canvas>
+          <canvas id="webglCanvas"></canvas>
+          <canvas id="stickerBookCanvas"></canvas>
+
+          <div id="pipSpeechBubble" class="pip-speech-bubble">
+            Hi friend! Let's listen to our tummy and check in on the potty! 🐻✨
+          </div>
+
+          <div id="arrangeBadge" class="arrange-badge">
+            ✋ Drag items or Pip to move • Scroll or pinch to resize
+          </div>
+        </div>
+
+        <!-- Compact Sitting & Outcome Bar (Placed cleanly below stage) -->
+        <div id="sittingBar" class="sitting-bar">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="font-size: 1.35rem">🚽</span>
+            <div>
+              <div class="font-display" style="font-size: 0.98rem">
+                Sitting on the potty! Take your time...
+              </div>
+              <div id="sittingTimerText" style="font-size: 0.82rem; color: var(--ink-soft); font-weight: 700">
+                Ready whenever you are!
+              </div>
+            </div>
+          </div>
+
+          <div id="sittingStepDoneWrap">
+            <button id="btnDoneSitting" type="button" class="btn-bubble btn-grass" style="padding: 8px 16px; font-size: 0.95rem">
+              ✅ I'm done sitting!
+            </button>
+          </div>
+
+          <div id="sittingStepOutcomeWrap" style="display: none; flex-wrap: wrap; gap: 8px">
+            <button id="btnOutcomeTried" type="button" class="btn-bubble btn-sky" style="padding: 8px 13px; font-size: 0.9rem">
+              1. I Tried (+1 ⭐)
+            </button>
+            <button id="btnOutcomePeed" type="button" class="btn-bubble btn-sun" style="padding: 8px 13px; font-size: 0.9rem">
+              2. Peed (+2 ⭐)
+            </button>
+            <button id="btnOutcomePooped" type="button" class="btn-bubble btn-berry" style="padding: 8px 13px; font-size: 0.9rem">
+              3. Pooped (+3 ⭐ + 🎁)
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Kid Action Buttons -->
+        <div class="action-dock">
+          <button id="btnSitPotty" type="button" class="btn-bubble btn-sky">
+            🚽 Sit on Potty
+          </button>
+          <button id="btnWashHands" type="button" class="btn-bubble btn-grass">
+            🧼 Wash Hands
+          </button>
+          <button id="btnDance" type="button" class="btn-bubble btn-sun">
+            🎶 Happy Dance
+          </button>
+          <button id="btnReadBook" type="button" class="btn-bubble btn-lavender">
+            📚 Potty Story
+          </button>
+        </div>
+
+        <!-- Bedroom Decor Shop (Visible in Bedroom tab) -->
+        <div id="bedroomShopPanel" class="sub-shelf" style="display: none">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px">
+            <span class="font-display" style="font-size: 1.02rem">
+              🏡 Bedroom Decor Shop — Spend Stars to Customize!
+            </span>
+            <span style="font-size: 0.82rem; color: var(--ink-soft); font-weight: 700">
+              Your Stars: <strong id="shopStarCount">5</strong> ⭐
+            </span>
+          </div>
+
+          <div class="decor-cat-tabs" id="decorCategoryTabs">
+            <button type="button" class="decor-cat-btn active" data-cat="bed">🛏️ Bed</button>
+            <button type="button" class="decor-cat-btn" data-cat="rug">🧶 Rug</button>
+            <button type="button" class="decor-cat-btn" data-cat="chair">🪑 Cozy Chair</button>
+            <button type="button" class="decor-cat-btn" data-cat="toy">🧸 Toy</button>
+            <button type="button" class="decor-cat-btn" data-cat="wall">🎨 Walls</button>
+            <button type="button" class="decor-cat-btn" data-cat="floor">🪵 Floor</button>
+          </div>
+
+          <div class="decor-items-row" id="decorItemsRow"></div>
+        </div>
+
+        <!-- Sticker Book Controls (Visible in Sticker Book tab) -->
+        <div id="stickerBookToolbar" class="sub-shelf" style="display: none">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+              <span class="font-display" style="font-size: 0.95rem">Page Theme:</span>
+              <button type="button" class="decor-cat-btn active" data-sb-bg="sunny">☀️ Sunny</button>
+              <button type="button" class="decor-cat-btn" data-sb-bg="meadow">🌿 Meadow</button>
+              <button type="button" class="decor-cat-btn" data-sb-bg="space">🚀 Space</button>
+              <button type="button" class="decor-cat-btn" data-sb-bg="rainbow">🌈 Rainbow</button>
+            </div>
+            <div style="display: flex; gap: 6px">
+              <button id="btnStickerBigger" type="button" class="btn-bubble btn-cream" style="padding: 6px 11px; font-size: 0.82rem">
+                ➕ Bigger
+              </button>
+              <button id="btnStickerSmaller" type="button" class="btn-bubble btn-cream" style="padding: 6px 11px; font-size: 0.82rem">
+                ➖ Smaller
+              </button>
+              <button id="btnClearStickerPage" type="button" class="btn-bubble btn-cream" style="padding: 6px 11px; font-size: 0.82rem">
+                🧹 Clear Page
+              </button>
+            </div>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--ink-soft); margin-top: 6px; font-weight: 700">
+            Tap any unlocked sticker on the right to place it on your book, then drag it anywhere!
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Dress-Up & Stickers -->
+      <aside class="sidebar-stack">
+        <!-- Dress-Up Wardrobe -->
+        <div class="side-card">
+          <h3>
+            <span>👑 Pip's Dress-Up</span>
+            <span style="font-size: 0.82rem; color: var(--ink-soft)">Tap to wear</span>
+          </h3>
+          <div class="wardrobe-grid" id="wardrobeGrid"></div>
+        </div>
+
+        <!-- Pip's Yummy Treats -->
+        <div class="side-card">
+          <h3>
+            <span>🍓 Pip's Treats</span>
+            <span style="font-size: 0.82rem; color: var(--ink-soft)">Spend ⭐ to feed</span>
+          </h3>
+          <div class="treats-grid" id="treatsGrid"></div>
+        </div>
+
+        <!-- 16-Sticker Collection -->
+        <div class="side-card">
+          <h3>
+            <span>🌟 Sticker Collection</span>
+            <button id="btnQuickOpenStickerBook" type="button" class="btn-bubble btn-sun" style="padding: 5px 12px; font-size: 0.82rem">
+              📖 Open Book
+            </button>
+          </h3>
+          <div style="font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 10px; font-weight: 700">
+            Earn mystery stickers by pooping on the potty or unlocking with 3 ⭐!
+          </div>
+          <div class="sticker-grid" id="stickerGrid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Potty Check-In Reminder Modal -->
+    <div id="reminderModal" class="modal-backdrop">
+      <div class="reminder-card">
+        <div style="font-size: 3.2rem; margin-bottom: 6px">🐻⏰</div>
+        <h2 style="margin: 0 0 8px; font-size: 1.55rem">Potty Check-In Time!</h2>
+        <p style="margin: 0 0 18px; color: var(--ink-soft); font-weight: 700; line-height: 1.45">
+          Let's pause our play and see if our body needs to go potty! Listening to our tummy makes us a Potty Super-Hero!
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <button id="btnReminderGoPotty" type="button" class="btn-bubble btn-grass" style="font-size: 1.08rem; padding: 13px">
+            🚽 Pause Play &amp; Go Potty!
+          </button>
+          <button id="btnReminderSnooze" type="button" class="btn-bubble btn-cream">
+            ⏳ Remind Me in 5 Minutes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parent Portal Modal (Includes Grown-Ups Only Gate) -->
+    <div id="parentPortalModal" class="modal-backdrop">
+      <div class="modal-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--border-warm); padding-bottom: 10px">
+          <div>
+            <h2 style="margin: 0; font-size: 1.45rem">🔒 Grown-Ups Only — Parent Portal</h2>
+            <div style="font-size: 0.85rem; color: var(--ink-soft); font-weight: 700">
+              Log daycare attempts, award bonus stars, and customize 2D &amp; 3D assets
+            </div>
+          </div>
+          <button id="btnCloseParentPortal" type="button" class="btn-bubble btn-cream">
+            ✖ Close
+          </button>
+        </div>
+
+        <!-- Math Gate inside Parent Portal -->
+        <div id="parentGateBox" style="padding: 26px 14px; text-align: center; max-width: 420px; margin: 0 auto">
+          <div style="font-size: 2.5rem; margin-bottom: 6px">🛡️</div>
+          <h3 style="margin: 0 0 8px">Grown-Ups Check</h3>
+          <p id="parentMathPrompt" style="font-weight: 800; font-size: 1.1rem; margin-bottom: 12px">
+            What is 7 + 5?
+          </p>
+          <div style="display: flex; gap: 8px; justify-content: center">
+            <input
+              id="parentMathInput"
+              type="number"
+              placeholder="Answer"
+              style="width: 120px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--border-warm); font-size: 1.05rem; font-weight: 800; text-align: center"
+            />
+            <button id="btnVerifyParentGate" type="button" class="btn-bubble btn-sky">
+              Unlock
+            </button>
+          </div>
+          <div id="parentGateError" style="color: var(--berry-deep); font-weight: 800; font-size: 0.86rem; margin-top: 8px"></div>
+        </div>
+
+        <!-- Unlocked Parent Portal Content -->
+        <div id="parentUnlockedContent" style="display: none">
+          <div class="portal-grid">
+            <!-- Left Column: Logs, Rewards & Uploads -->
+            <div>
+              <!-- Daycare Logging & Discretionary Stars -->
+              <div class="portal-box">
+                <h3 style="margin: 0 0 8px; font-size: 1.08rem">🏫 Daycare Potty Log &amp; Bonus Stars</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px">
+                  <button id="btnDaycareTried" type="button" class="btn-bubble btn-sky" style="font-size: 0.88rem; padding: 8px 13px">
+                    Daycare: Tried (+1 ⭐)
+                  </button>
+                  <button id="btnDaycarePeed" type="button" class="btn-bubble btn-sun" style="font-size: 0.88rem; padding: 8px 13px">
+                    Daycare: Peed (+2 ⭐)
+                  </button>
+                  <button id="btnDaycarePooped" type="button" class="btn-bubble btn-berry" style="font-size: 0.88rem; padding: 8px 13px">
+                    Daycare: Pooped (+3 ⭐ + 🎁)
+                  </button>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px">
+                  <span style="font-weight: 800; font-size: 0.88rem">Discretionary Stars:</span>
+                  <button type="button" class="btn-bubble btn-cream portal-bonus-btn" data-bonus="1" style="padding: 6px 11px; font-size: 0.85rem">
+                    +1 ⭐
+                  </button>
+                  <button type="button" class="btn-bubble btn-cream portal-bonus-btn" data-bonus="2" style="padding: 6px 11px; font-size: 0.85rem">
+                    +2 ⭐
+                  </button>
+                  <button type="button" class="btn-bubble btn-cream portal-bonus-btn" data-bonus="5" style="padding: 6px 11px; font-size: 0.85rem">
+                    +5 ⭐
+                  </button>
+                  <input
+                    id="customBonusStarsInput"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value="3"
+                    style="width: 64px; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--border-warm); font-weight: 800"
+                  />
+                  <button id="btnAwardCustomBonus" type="button" class="btn-bubble btn-grass" style="padding: 6px 12px; font-size: 0.85rem">
+                    Award ⭐
+                  </button>
+                </div>
+
+                <div id="recentLogsBox" style="font-size: 0.82rem; color: var(--ink-soft); max-height: 76px; overflow-y: auto; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--border-warm)">
+                  No attempts logged yet today.
+                </div>
+              </div>
+
+              <!-- Custom 3D .GLB Pip Character & 3D Dress-Up Uploads -->
+              <div class="portal-box">
+                <h3 style="margin: 0 0 8px; font-size: 1.08rem">🐻 Custom Pip Character &amp; Dress-Up (2D Image or 3D .glb)</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px">
+                  <label class="btn-bubble btn-sky" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer">
+                    📂 Upload 3D Pip (.glb)
+                    <input id="inputUploadPipGlb" type="file" accept=".glb,.gltf" style="display: none" />
+                  </label>
+                  <label class="btn-bubble btn-berry" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer" title="Swaps in while Pip is eating treats">
+                    😋 Upload Eating 3D Pip (.glb)
+                    <input id="inputUploadEatingPipGlb" type="file" accept=".glb,.gltf" style="display: none" />
+                  </label>
+                  <label class="btn-bubble btn-sun" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer" title="Swaps in when Pip is tickled">
+                    😂 Upload Tickled 3D Pip (.glb)
+                    <input id="inputUploadTickledPipGlb" type="file" accept=".glb,.gltf" style="display: none" />
+                  </label>
+                  <label class="btn-bubble btn-grass" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer">
+                    🖼️ Upload 2D Pip (Image)
+                    <input id="inputUploadPip2D" type="file" accept="image/*" style="display: none" />
+                  </label>
+                  <button id="btnResetPipModel" type="button" class="btn-bubble btn-cream" style="font-size: 0.82rem; padding: 8px 11px">
+                    Reset Built-In Pip
+                  </button>
+                  <button id="btnSelectPipTransform" type="button" class="btn-bubble btn-sun" style="font-size: 0.82rem; padding: 8px 11px">
+                    🐻 Adjust Pip
+                  </button>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                  <input
+                    id="customDressUpName"
+                    type="text"
+                    placeholder="Dress-up label (e.g. Butterfly Wings)"
+                    style="flex: 1; min-width: 155px; padding: 8px 11px; border-radius: 12px; border: 2px solid var(--border-warm); font-weight: 700; font-size: 0.84rem"
+                  />
+                  <label class="btn-bubble btn-lavender" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer">
+                    🎩 Upload 2D or 3D (.glb)
+                    <input id="inputUploadDressUpAsset" type="file" accept=".glb,.gltf,image/*" style="display: none" />
+                  </label>
+                </div>
+                <div id="portalCustomDressUpList" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"></div>
+              </div>
+
+              <!-- Custom 2D Room Decor Upload (Multiple per category) -->
+              <div class="portal-box">
+                <h3 style="margin: 0 0 8px; font-size: 1.08rem">🖼️ Upload Custom 2D Bedroom Decor (Multiple Allowed)</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px">
+                  <select
+                    id="portalDecorCategorySelect"
+                    style="padding: 8px 12px; border-radius: 12px; border: 2px solid var(--border-warm); font-weight: 800; background: #fff"
+                  >
+                    <option value="bed">🛏️ Bed (Top-Left)</option>
+                    <option value="rug">🧶 Rug (Center)</option>
+                    <option value="chair">🪑 Cozy Chair (Top-Right)</option>
+                    <option value="toy">🧸 Toy (Bottom-Right)</option>
+                  </select>
+                  <input
+                    id="customDecorLabelInput"
+                    type="text"
+                    placeholder="Item label (e.g. Blue Bunk Bed)"
+                    style="flex: 1; min-width: 150px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--border-warm); font-weight: 700; font-size: 0.86rem"
+                  />
+                  <label class="btn-bubble btn-grass" style="font-size: 0.86rem; padding: 8px 14px; cursor: pointer">
+                    ➕ Upload 2D Image(s)
+                    <input id="inputUploadDecor2D" type="file" accept="image/*" multiple style="display: none" />
+                  </label>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 8px; font-weight: 700">
+                  Outer light/white backgrounds are automatically made transparent so items blend into the room.
+                </div>
+                <div id="portalCustomDecorList" style="display: flex; flex-wrap: wrap; gap: 6px"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Real-Time Room & Character Live Preview + 5-Axis Controls -->
+            <div>
+              <div class="portal-box">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px">
+                  <h3 style="margin: 0; font-size: 1.05rem">👁️ Real-Time Room &amp; Pip Preview</h3>
+                  <div style="display: flex; gap: 4px">
+                    <button id="btnPreviewRoomBedroom" type="button" class="decor-cat-btn active" style="padding: 4px 10px; font-size: 0.8rem">
+                      Bedroom
+                    </button>
+                    <button id="btnPreviewRoomBathroom" type="button" class="decor-cat-btn" style="padding: 4px 10px; font-size: 0.8rem">
+                      Bathroom
+                    </button>
+                  </div>
+                </div>
+
+                <div class="portal-preview-wrap">
+                  <canvas id="portalPreviewCanvas"></canvas>
+                  <canvas id="portalPreview3dCanvas"></canvas>
+                </div>
+
+                <!-- Target Selector & X/Y/Z/Scale/Rotation Sliders -->
+                <div style="margin-top: 10px">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px">
+                    <label for="transformTargetSelect" style="font-weight: 800; font-size: 0.88rem">Adjusting:</label>
+                    <select
+                      id="transformTargetSelect"
+                      style="flex: 1; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--border-warm); font-weight: 800; background: #fff"
+                    >
+                      <option value="pip">🐻 Pip (Character)</option>
+                      <option value="bed">🛏️ Bedroom: Active Bed</option>
+                      <option value="rug">🧶 Bedroom: Active Rug</option>
+                      <option value="chair">🪑 Bedroom: Active Cozy Chair</option>
+                      <option value="toy">🧸 Bedroom: Active Toy</option>
+                      <option value="dressup">🎩 Active Dress-Up Item</option>
+                    </select>
+                  </div>
+
+                  <div class="slider-row">
+                    <span>X Position</span>
+                    <input id="sliderPosX" type="range" min="-220" max="220" value="0" />
+                    <span id="valPosX">0</span>
+                  </div>
+                  <div class="slider-row">
+                    <span>Y Position</span>
+                    <input id="sliderPosY" type="range" min="-240" max="160" value="0" />
+                    <span id="valPosY">0</span>
+                  </div>
+                  <div class="slider-row">
+                    <span>Z Depth</span>
+                    <input id="sliderPosZ" type="range" min="-100" max="100" value="0" />
+                    <span id="valPosZ">0</span>
+                  </div>
+                  <div class="slider-row">
+                    <span>Size (Scale)</span>
+                    <input id="sliderScale" type="range" min="30" max="240" value="100" />
+                    <span id="valScale">100%</span>
+                  </div>
+                  <div class="slider-row">
+                    <span>Rotation X (°)</span>
+                    <input id="sliderRotX" type="range" min="-85" max="85" value="0" />
+                    <span id="valRotX">0°</span>
+                  </div>
+                  <div class="slider-row">
+                    <span>Rotation Y (°)</span>
+                    <input id="sliderRot" type="range" min="-180" max="180" value="0" />
+                    <span id="valRot">0°</span>
+                  </div>
+                  <div class="slider-row">
+                    <span>Rotation Z (°)</span>
+                    <input id="sliderRotZ" type="range" min="-180" max="180" value="0" />
+                    <span id="valRotZ">0°</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reminder Interval Setting -->
+              <div class="portal-box" style="margin-bottom: 0">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <span style="font-weight: 800; font-size: 0.9rem">⏰ Auto Potty Reminder:</span>
+                  <select
+                    id="reminderIntervalSelect"
+                    style="padding: 6px 10px; border-radius: 12px; border: 2px solid var(--border-warm); font-weight: 800; background: #fff"
+                  >
+                    <option value="0">Off (Manual Only)</option>
+                    <option value="15">Every 15 mins</option>
+                    <option value="30" selected>Every 30 mins</option>
+                    <option value="45">Every 45 mins</option>
+                    <option value="60">Every 60 mins</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastPill" class="toast-pill"></div>
+
+    <script>
+      /*************************************************************************
+       * PIP'S POTTY PAL — COMPLETE INTERACTIVE APPLICATION
+       *************************************************************************/
+
+      // 1. Catalog Data: Bedroom Pastel Walls, Wood Floors, Decor Slots & 16 Stickers
+      const BEDROOM_WALLS = [
+        { id: 'sky_pastel', name: 'Sky Blue', top: '#cfefff', panel: '#a8dcf7', trim: '#82bfe0', cost: 0 },
+        { id: 'butter_cream', name: 'Sunny Cream', top: '#fff5d6', panel: '#fce5a6', trim: '#e0c270', cost: 2 },
+        { id: 'mint_breeze', name: 'Soft Mint', top: '#d8f7e8', panel: '#b0ebd0', trim: '#7ec9a7', cost: 2 },
+        { id: 'peach_blossom', name: 'Warm Peach', top: '#ffe4d6', panel: '#fcc5aa', trim: '#de9a7a', cost: 3 },
+        { id: 'lavender_dream', name: 'Lilac Mist', top: '#ebe3ff', panel: '#d2c2fc', trim: '#a691de', cost: 3 },
+      ];
+
+      const BEDROOM_FLOORS = [
+        { id: 'honey_oak', name: 'Honey Oak', plankA: '#e3b37d', plankB: '#d6a167', line: '#b57f45', cost: 0 },
+        { id: 'birch_light', name: 'Sunny Birch', plankA: '#f2d7b3', plankB: '#e6c69c', line: '#c4a173', cost: 2 },
+        { id: 'cherry_warm', name: 'Warm Cherry', plankA: '#cf875f', plankB: '#bf754d', line: '#94522f', cost: 2 },
+        { id: 'driftwood', name: 'Driftwood Grey', plankA: '#cfc7bc', plankB: '#bfb6aa', line: '#968d82', cost: 3 },
+        { id: 'walnut_rich', name: 'Cozy Walnut', plankA: '#9c6b49', plankB: '#8a5b3b', line: '#633d23', cost: 3 },
+      ];
+
+      const STICKER_CATALOG = [
+        { id: 'st_star', emoji: '⭐', name: 'Super Star' },
+        { id: 'st_crown', emoji: '👑', name: 'Potty Crown' },
+        { id: 'st_rainbow', emoji: '🌈', name: 'Happy Rainbow' },
+        { id: 'st_rocket', emoji: '🚀', name: 'Blast Off' },
+        { id: 'st_dino', emoji: '🦕', name: 'Friendly Dino' },
+        { id: 'st_unicorn', emoji: '🦄', name: 'Magic Unicorn' },
+        { id: 'st_bear', emoji: '🐻', name: 'Pip Bear' },
+        { id: 'st_trophy', emoji: '🏆', name: 'Gold Trophy' },
+        { id: 'st_sun', emoji: '🌞', name: 'Sunny Smile' },
+        { id: 'st_heart', emoji: '💖', name: 'Big Heart' },
+        { id: 'st_puppy', emoji: '🐶', name: 'Playful Pup' },
+        { id: 'st_kitty', emoji: '🐱', name: 'Cozy Kitty' },
+        { id: 'st_butterfly', emoji: '🦋', name: 'Flutter Wing' },
+        { id: 'st_icecream', emoji: '🍦', name: 'Sweet Treat' },
+        { id: 'st_planet', emoji: '🪐', name: 'Saturn Ring' },
+        { id: 'st_party', emoji: '🎉', name: 'Celebration' },
+      ];
+
+      const TREATS_CATALOG = [
+        { id: 'treat_strawberry', emoji: '🍓', name: 'Strawberry', cost: 1 },
+        { id: 'treat_carrot', emoji: '🥕', name: 'Carrot', cost: 1 },
+        { id: 'treat_broccoli', emoji: '🥦', name: 'Broccoli', cost: 1 },
+        { id: 'treat_apple', emoji: '🍎', name: 'Apple', cost: 1 },
+        { id: 'treat_cupcake', emoji: '🧁', name: 'Cupcake', cost: 2 },
+        { id: 'treat_cookie', emoji: '🍪', name: 'Cookie', cost: 2 },
+        { id: 'treat_icecream', emoji: '🍦', name: 'Ice Cream', cost: 2 },
+      ];
+
+      // 2. Application State
+      const STORAGE_KEY = 'pips_potty_pal_state_v4';
+      const defaultState = {
+        stars: 5,
+        activeRoom: 'bathroom',
+        bedroomWall: 'sky_pastel',
+        bedroomFloor: 'honey_oak',
+        unlockedWalls: ['sky_pastel'],
+        unlockedFloors: ['honey_oak'],
+        bedroomDecor: { bed: null, rug: null, chair: null, toy: null },
+        unlockedDecorItems: [],
+        customDecorLibrary: { bed: [], rug: [], chair: [], toy: [] },
+        itemTransforms: {}, // Per-uploaded-item saved transforms: { [assetId]: { x, y, z, scale, rot, rotX, rotZ } }
+        transforms: {
+          pip: { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 },
+          bed: { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 },
+          rug: { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 },
+          chair: { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 },
+          toy: { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 },
+          dressup: { x: 0, y: -55, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 },
+        },
+        equippedAccessories: [],
+        customDressUpItems: [], // { id, name, type: '2d' | '3d' }
+        activeCustomDressUpId: null,
+        hasCustomPipGlb: false,
+        hasCustomEatingPipGlb: false,
+        hasCustomTickledPipGlb: false,
+        hasCustomPip2D: false,
+        pipRenderMode: 'builtin', // 'builtin' | '3d' | '2d'
+        unlockedStickers: ['st_star', 'st_bear', 'st_rainbow', 'st_sun'],
+        stickerBookBg: 'sunny',
+        placedStickers: [], // { uid, stickerId, x, y, scale, rot }
+        reminderMinutes: 30,
+        logs: [],
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            bedroomDecor: {
+              ...defaultState.bedroomDecor,
+              ...(parsed.bedroomDecor || {}),
+            },
+            customDecorLibrary: {
+              bed: [],
+              rug: [],
+              chair: [],
+              toy: [],
+              ...(parsed.customDecorLibrary || {}),
+            },
+            itemTransforms: { ...(parsed.itemTransforms || {}) },
+            transforms: {
+              ...defaultState.transforms,
+              ...(parsed.transforms || {}),
+            },
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      let appState = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          console.warn('Could not save state to localStorage:', e);
+        }
+      }
+
+      function getDefaultTransformForTarget(target) {
+        if (target === 'dressup') {
+          return { x: 0, y: -55, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 };
+        }
+        return { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 };
+      }
+
+      function getActiveAssetIdForTarget(target) {
+        if (target === 'bed' || target === 'rug' || target === 'chair' || target === 'toy') {
+          return appState.bedroomDecor[target] || null;
+        }
+        if (target === 'dressup') {
+          return appState.activeCustomDressUpId || null;
+        }
+        return null;
+      }
+
+      function getTransformForTarget(target) {
+        if (target === 'pip') {
+          if (!appState.transforms.pip) {
+            appState.transforms.pip = getDefaultTransformForTarget('pip');
+          }
+          return appState.transforms.pip;
+        }
+        const assetId = getActiveAssetIdForTarget(target);
+        if (assetId) {
+          if (!appState.itemTransforms[assetId]) {
+            appState.itemTransforms[assetId] = getDefaultTransformForTarget(target);
+          }
+          return appState.itemTransforms[assetId];
+        }
+        if (!appState.transforms[target]) {
+          appState.transforms[target] = getDefaultTransformForTarget(target);
+        }
+        return appState.transforms[target];
+      }
+
+      function getTransformForAsset(assetId, fallbackCategory = 'bed') {
+        if (!assetId) return getDefaultTransformForTarget(fallbackCategory);
+        if (!appState.itemTransforms[assetId]) {
+          appState.itemTransforms[assetId] = getDefaultTransformForTarget(fallbackCategory);
+        }
+        return appState.itemTransforms[assetId];
+      }
+
+      // 3. IndexedDB Binary Asset Store (Keeps uploaded 3D .glb & 2D images across refreshes)
+      const DB_NAME = 'PipsPottyPalAssetsDB_v1';
+      const DB_STORE = 'assets';
+
+      function openAssetDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveBinaryAsset(key, data) {
+        try {
+          const db = await openAssetDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put(data, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (e) {
+          console.warn('IndexedDB save failed:', e);
+        }
+      }
+
+      async function loadBinaryAsset(key) {
+        try {
+          const db = await openAssetDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function deleteBinaryAsset(key) {
+        try {
+          const db = await openAssetDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).delete(key);
+            tx.oncomplete = () => resolve(true);
+          });
+        } catch (e) {}
+      }
+
+      // 4. DOM References & Canvas Setup
+      const stageViewport = document.getElementById('stageViewport');
+      const bg2dCanvas = document.getElementById('bg2dCanvas');
+      const webglCanvas = document.getElementById('webglCanvas');
+      const stickerBookCanvas = document.getElementById('stickerBookCanvas');
+      const portalPreviewCanvas = document.getElementById('portalPreviewCanvas');
+      const portalPreview3dCanvas = document.getElementById('portalPreview3dCanvas');
+
+      let webglSupported = false;
+      let renderer = null;
+      let scene = null;
+      let camera = null;
+      let pipRootGroup = null;
+      let customPipMesh = null;
+      let customEatingPipMesh = null;
+      let customTickledPipMesh = null;
+      let customPip2DImage = null;
+      let customDressUpAssetsCache = {}; // { [id]: { type: '2d' | '3d', img?: HTMLImageElement, zData?: Array, cache?: Object } }
+      let pipSoftwareZBufferData = null; // Extracted triangles + textures for fallback 2D canvas
+      let eatingPipSoftwareZBufferData = null;
+      let tickledPipSoftwareZBufferData = null;
+      let lastZBufferCache = { key: '', canvas: null };
+      let lastEatingZBufferCache = { key: '', canvas: null };
+      let lastTickledZBufferCache = { key: '', canvas: null };
+
+      async function restorePersistedAssets() {
+        if (appState.hasCustomPipGlb) {
+          const pipBuf = await loadBinaryAsset('custom_pip_glb');
+          if (pipBuf && typeof parseAndMountPipGlb === 'function') {
+            await parseAndMountPipGlb(pipBuf, true);
+          }
+        }
+
+        // Restore custom 3D Eating Pip .glb
+        if (appState.hasCustomEatingPipGlb) {
+          const eatingPipBuf = await loadBinaryAsset('custom_eating_pip_glb');
+          if (eatingPipBuf) {
+            await parseAndMountEatingPipGlb(eatingPipBuf, true);
+          }
+        }
+
+        // Restore custom 3D Tickled Pip .glb
+        if (appState.hasCustomTickledPipGlb) {
+          const tickledPipBuf = await loadBinaryAsset('custom_tickled_pip_glb');
+          if (tickledPipBuf) {
+            await parseAndMountTickledPipGlb(tickledPipBuf, true);
+          }
+        }
+
+        // Restore custom 2D Pip image
+        if (appState.hasCustomPip2D) {
+          const pip2dUrl = await loadBinaryAsset('custom_pip_2d');
+          if (pip2dUrl) {
+            const img = new Image();
+            img.onload = () => {
+              customPip2DImage = img;
+            };
+            img.src = pip2dUrl;
+          }
+        }
+      }
+      restorePersistedAssets();
+
+      function parseAndMountEatingPipGlb(arrayBuffer, silent = false) {
+        return new Promise((resolve) => {
+          try {
+            const loader = new THREE.GLTFLoader();
+            loader.parse(
+              arrayBuffer,
+              '',
+              (gltf) => {
+                const model = gltf.scene;
+                normalizeModelToUnitBox(model, 2.35);
+                if (pipRootGroup && customEatingPipMesh) {
+                  pipRootGroup.remove(customEatingPipMesh);
+                }
+                customEatingPipMesh = model;
+                customEatingPipMesh.visible = false;
+                if (pipRootGroup) {
+                  pipRootGroup.add(customEatingPipMesh);
+                }
+                eatingPipSoftwareZBufferData = extractWireframePolygonsFromGltf(model);
+                lastEatingZBufferCache = { key: '', canvas: null };
+                if (!silent) {
+                  showToast('😋 Eating 3D Pip loaded & saved!');
+                }
+                resolve(true);
+              },
+              (err) => {
+                console.error('Eating GLB parse error:', err);
+                if (!silent) showToast('Could not parse Eating .glb file.');
+                resolve(false);
+              }
+            );
+          } catch (e) {
+            console.error(e);
+            resolve(false);
+          }
+        });
+      }
+
+      function parseAndMountTickledPipGlb(arrayBuffer, silent = false) {
+        return new Promise((resolve) => {
+          try {
+            const loader = new THREE.GLTFLoader();
+            loader.parse(
+              arrayBuffer,
+              '',
+              (gltf) => {
+                const model = gltf.scene;
+                normalizeModelToUnitBox(model, 2.35);
+                if (pipRootGroup && customTickledPipMesh) {
+                  pipRootGroup.remove(customTickledPipMesh);
+                }
+                customTickledPipMesh = model;
+                customTickledPipMesh.visible = false;
+                if (pipRootGroup) {
+                  pipRootGroup.add(customTickledPipMesh);
+                }
+                tickledPipSoftwareZBufferData = extractWireframePolygonsFromGltf(model);
+                lastTickledZBufferCache = { key: '', canvas: null };
+                if (!silent) {
+                  showToast('😂 Tickled 3D Pip loaded & saved!');
+                }
+                resolve(true);
+              },
+              (err) => {
+                console.error('Tickled GLB parse error:', err);
+                if (!silent) showToast('Could not parse Tickled .glb file.');
+                resolve(false);
+              }
+            );
+          } catch (e) {
+            console.error(e);
+            resolve(false);
+          }
+        });
+      }
+
+      function parseAndMountPipGlb(arrayBuffer, silent = false) {
+        return new Promise((resolve) => {
+          try {
+            const loader = new THREE.GLTFLoader();
+            loader.parse(
+              arrayBuffer,
+              '',
+              (gltf) => {
+                const model = gltf.scene;
+                normalizeModelToUnitBox(model, 2.35);
+                if (pipRootGroup && customPipMesh) {
+                  pipRootGroup.remove(customPipMesh);
+                }
+                customPipMesh = model;
+                if (pipRootGroup) {
+                  pipRootGroup.add(customPipMesh);
+                }
+                pipSoftwareZBufferData = extractWireframePolygonsFromGltf(model);
+                lastZBufferCache = { key: '', canvas: null };
+                if (!silent) {
+                  showToast('🐻 Custom 3D Pip loaded & saved!');
+                }
+                resolve(true);
+              },
+              (err) => {
+                console.error('Pip GLB parse error:', err);
+                if (!silent) showToast('Could not parse .glb file.');
+                resolve(false);
+              }
+            );
+          } catch (e) {
+            console.error(e);
+            resolve(false);
+          }
+        });
+      }
+
+      // 5. Three.js WebGL Setup + Software Z-Buffer Fallback
+      function isWebGLContextAvailable() {
+        try {
+          const probe = document.createElement('canvas');
+          const gl =
+            probe.getContext('webgl2', { failIfMajorPerformanceCaveat: false }) ||
+            probe.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+            probe.getContext('experimental-webgl');
+          if (!gl) return false;
+          const loseExt = gl.getExtension('WEBGL_lose_context');
+          if (loseExt) loseExt.loseContext();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function initThreeStage() {
+        if (!isWebGLContextAvailable()) {
+          webglSupported = false;
+          webglCanvas.style.display = 'none';
+          return;
+        }
+
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas: webglCanvas, alpha: true, antialias: true });
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(38, 16 / 10, 0.1, 100);
+          camera.position.set(0, 0.3, 6.2);
+
+          const ambient = new THREE.AmbientLight(0xffffff, 1.35);
+          scene.add(ambient);
+
+          const keyLight = new THREE.DirectionalLight(0xfff9ee, 1.15);
+          keyLight.position.set(3, 5, 5);
+          scene.add(keyLight);
+
+          const fillLight = new THREE.DirectionalLight(0xdff2ff, 0.7);
+          fillLight.position.set(-4, 2, 4);
+          scene.add(fillLight);
+
+          pipRootGroup = new THREE.Group();
+          scene.add(pipRootGroup);
+
+          webglSupported = true;
+        } catch (err) {
+          webglSupported = false;
+          webglCanvas.style.display = 'none';
+        }
+      }
+
+      function normalizeModelToUnitBox(object3d, targetSize = 2.3) {
+        object3d.traverse((child) => {
+          if (child.isMesh && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              m.side = THREE.DoubleSide;
+              if (m.map) {
+                m.map.encoding = THREE.sRGBEncoding;
+                m.map.needsUpdate = true;
+              }
+              m.needsUpdate = true;
+            });
+          }
+        });
+
+        const box = new THREE.Box3().setFromObject(object3d);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = targetSize / maxDim;
+        object3d.scale.setScalar(scale);
+        object3d.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+      }
+
+      function extractWireframePolygonsFromGltf(object3d) {
+        const triangles = [];
+        object3d.updateMatrixWorld(true);
+
+        object3d.traverse((child) => {
+          if (!child.isMesh || !child.geometry) return;
+          const geo = child.geometry;
+          const posAttr = geo.attributes.position;
+          if (!posAttr) return;
+
+          const uvAttr = geo.attributes.uv || null;
+          const colorAttr = geo.attributes.color || null;
+          const indexAttr = geo.index || null;
+          const mat = Array.isArray(child.material) ? child.material[0] : child.material;
+
+          let baseColor = [205, 145, 95];
+          if (mat && mat.color) {
+            baseColor = [
+              Math.round(Math.min(1, mat.color.r) * 255),
+              Math.round(Math.min(1, mat.color.g) * 255),
+              Math.round(Math.min(1, mat.color.b) * 255),
+            ];
+          }
+
+          let texData = null;
+          let texW = 0;
+          let texH = 0;
+          let flipY = true;
+          if (mat && mat.map && mat.map.image) {
+            try {
+              const img = mat.map.image;
+              texW = Math.min(512, img.width || 256);
+              texH = Math.min(512, img.height || 256);
+              flipY = mat.map.flipY !== false;
+              const tCanvas = document.createElement('canvas');
+              tCanvas.width = texW;
+              tCanvas.height = texH;
+              const tCtx = tCanvas.getContext('2d');
+              tCtx.drawImage(img, 0, 0, texW, texH);
+              texData = tCtx.getImageData(0, 0, texW, texH).data;
+            } catch (e) {
+              texData = null;
+            }
+          }
+
+          const vA = new THREE.Vector3();
+          const vB = new THREE.Vector3();
+          const vC = new THREE.Vector3();
+          const triCount = indexAttr ? indexAttr.count / 3 : posAttr.count / 3;
+
+          for (let t = 0; t < triCount; t++) {
+            const i0 = indexAttr ? indexAttr.getX(t * 3) : t * 3;
+            const i1 = indexAttr ? indexAttr.getX(t * 3 + 1) : t * 3 + 1;
+            const i2 = indexAttr ? indexAttr.getX(t * 3 + 2) : t * 3 + 2;
+
+            vA.fromBufferAttribute(posAttr, i0).applyMatrix4(child.matrixWorld);
+            vB.fromBufferAttribute(posAttr, i1).applyMatrix4(child.matrixWorld);
+            vC.fromBufferAttribute(posAttr, i2).applyMatrix4(child.matrixWorld);
+
+            const uv0 = uvAttr ? [uvAttr.getX(i0), uvAttr.getY(i0)] : [0, 0];
+            const uv1 = uvAttr ? [uvAttr.getX(i1), uvAttr.getY(i1)] : [0, 0];
+            const uv2 = uvAttr ? [uvAttr.getX(i2), uvAttr.getY(i2)] : [0, 0];
+
+            const c0 = colorAttr
+              ? [colorAttr.getX(i0) * 255, colorAttr.getY(i0) * 255, colorAttr.getZ(i0) * 255]
+              : baseColor;
+            const c1 = colorAttr
+              ? [colorAttr.getX(i1) * 255, colorAttr.getY(i1) * 255, colorAttr.getZ(i1) * 255]
+              : baseColor;
+            const c2 = colorAttr
+              ? [colorAttr.getX(i2) * 255, colorAttr.getY(i2) * 255, colorAttr.getZ(i2) * 255]
+              : baseColor;
+
+            triangles.push({
+              p0: [vA.x, vA.y, vA.z],
+              p1: [vB.x, vB.y, vB.z],
+              p2: [vC.x, vC.y, vC.z],
+              uv0,
+              uv1,
+              uv2,
+              c0,
+              c1,
+              c2,
+              texData,
+              texW,
+              texH,
+              flipY,
+            });
+          }
+        });
+
+        return triangles;
+      }
+
+      function renderGlbWithZBuffer(triangles, width, height, rotX, rotY, rotZ, cacheObj) {
+        if (!triangles || !triangles.length || width < 4 || height < 4) return null;
+        const w = Math.min(340, Math.max(40, Math.round(width)));
+        const h = Math.min(340, Math.max(40, Math.round(height)));
+        const qKey = `${w}x${h}_${rotX.toFixed(2)}_${rotY.toFixed(2)}_${rotZ.toFixed(2)}`;
+        if (cacheObj && cacheObj.key === qKey && cacheObj.canvas) {
+          return cacheObj.canvas;
+        }
+
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        const imgData = octx.createImageData(w, h);
+        const data = imgData.data;
+        const zBuf = new Float32Array(w * h);
+        zBuf.fill(-1e9);
+
+        const cx = Math.cos(rotX), sx = Math.sin(rotX);
+        const cy = Math.cos(rotY), sy = Math.sin(rotY);
+        const cz = Math.cos(rotZ), sz = Math.sin(rotZ);
+
+        function transformPt(p) {
+          let x = p[0], y = p[1], z = p[2];
+          // Rotate X
+          let y1 = y * cx - z * sx;
+          let z1 = y * sx + z * cx;
+          // Rotate Y
+          let x2 = x * cy + z1 * sy;
+          let z2 = -x * sy + z1 * cy;
+          // Rotate Z
+          let x3 = x2 * cz - y1 * sz;
+          let y3 = x2 * sz + y1 * cz;
+
+          const scale = w * 0.34;
+          return [w * 0.5 + x3 * scale, h * 0.52 - y3 * scale, z2];
+        }
+
+        for (let i = 0; i < triangles.length; i++) {
+          const tri = triangles[i];
+          const a = transformPt(tri.p0);
+          const b = transformPt(tri.p1);
+          const c = transformPt(tri.p2);
+
+          const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
+          const maxX = Math.min(w - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+          const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
+          const maxY = Math.min(h - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+
+          const denom = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+          if (Math.abs(denom) < 1e-5) continue;
+
+          // Subtle directional shading from 3D face normal
+          const ux = b[0] - a[0], uy = -(b[1] - a[1]), uz = b[2] - a[2];
+          const vx = c[0] - a[0], vy = -(c[1] - a[1]), vz = c[2] - a[2];
+          const nx = uy * vz - uz * vy;
+          const ny = uz * vx - ux * vz;
+          const nz = ux * vy - uy * vx;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          const lightDot = Math.abs(nz / nLen) * 0.35 + (ny / nLen) * 0.12 + 0.72;
+          const shade = Math.max(0.62, Math.min(1.18, lightDot));
+
+          for (let py = minY; py <= maxY; py++) {
+            for (let px = minX; px <= maxX; px++) {
+              const w0 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / denom;
+              const w1 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / denom;
+              const w2 = 1 - w0 - w1;
+
+              if (w0 >= -0.001 && w1 >= -0.001 && w2 >= -0.001) {
+                const zVal = w0 * a[2] + w1 * b[2] + w2 * c[2];
+                const idx = py * w + px;
+                if (zVal > zBuf[idx]) {
+                  zBuf[idx] = zVal;
+                  let r, g, bl;
+                  if (tri.texData) {
+                    let u = w0 * tri.uv0[0] + w1 * tri.uv1[0] + w2 * tri.uv2[0];
+                    let v = w0 * tri.uv0[1] + w1 * tri.uv1[1] + w2 * tri.uv2[1];
+                    u = ((u % 1) + 1) % 1;
+                    v = ((v % 1) + 1) % 1;
+                    const tx = Math.min(tri.texW - 1, Math.floor(u * tri.texW));
+                    const ty = Math.min(
+                      tri.texH - 1,
+                      Math.floor((tri.flipY ? 1 - v : v) * tri.texH)
+                    );
+                    const tIdx = (ty * tri.texW + tx) * 4;
+                    r = tri.texData[tIdx];
+                    g = tri.texData[tIdx + 1];
+                    bl = tri.texData[tIdx + 2];
+                  } else {
+                    r = w0 * tri.c0[0] + w1 * tri.c1[0] + w2 * tri.c2[0];
+                    g = w0 * tri.c0[1] + w1 * tri.c1[1] + w2 * tri.c2[1];
+                    bl = w0 * tri.c0[2] + w1 * tri.c1[2] + w2 * tri.c2[2];
+                  }
+
+                  const pIdx = idx * 4;
+                  data[pIdx] = Math.min(255, r * shade);
+                  data[pIdx + 1] = Math.min(255, g * shade);
+                  data[pIdx + 2] = Math.min(255, bl * shade);
+                  data[pIdx + 3] = 255;
+                }
+              }
+            }
+          }
+        }
+
+        octx.putImageData(imgData, 0, 0);
+        if (cacheObj) {
+          cacheObj.key = qKey;
+          cacheObj.canvas = off;
+        }
+        return off;
+      }
+
+      // 6. Audio Feedback & Toast Helpers
+      let audioMuted = false;
+
+      function showToast(msg) {
+        const el = document.getElementById('toastPill');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function setSpeech(msg) {
+        const el = document.getElementById('pipSpeechBubble');
+        if (el) el.textContent = msg;
+      }
+
+      function playChime(notes = [523.25, 659.25, 783.99]) {
+        if (audioMuted) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+            gain.gain.setValueAtTime(0.16, ctx.currentTime + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + idx * 0.11 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.11);
+            osc.stop(ctx.currentTime + idx * 0.11 + 0.26);
+          });
+        } catch (e) {}
+      }
+
+      function playChompSound() {
+        if (audioMuted) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [0, 0.16, 0.32].forEach((offset, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220 - i * 25, ctx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + offset + 0.12);
+            gain.gain.setValueAtTime(0.22, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.14);
+          });
+        } catch (e) {}
+      }
+
+      function playGiggleSound() {
+        if (audioMuted) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const notes = [523.25, 659.25, 587.33, 783.99, 659.25, 880];
+          notes.forEach((freq, i) => {
+            const offset = i * 0.085;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.15, ctx.currentTime + offset + 0.07);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.08);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.085);
+          });
+        } catch (e) {}
+      }
+
+      // 7. Character Animation State & Interactive Actions
+      let pipAction = 'idle'; // 'idle' | 'sitting' | 'washing' | 'dancing' | 'eating' | 'tickled'
+      let pipActionUntil = 0;
+      let pipCurX = 360;
+      let pipCurY = 290;
+      let sitStartTime = 0;
+      let soapBubbles = [];
+      let confettiParticles = [];
+      let flyingTreats = [];
+      let customDecorImagesCache = {}; // itemId -> HTMLImageElement
+
+      function ticklePip() {
+        if (pipAction === 'sitting') {
+          setSpeech("Hehe! That tickles! Let's finish sitting on the potty first! 🚽😂");
+          playGiggleSound();
+          return;
+        }
+        pipAction = 'tickled';
+        pipActionUntil = performance.now() + 2200;
+        const phrases = [
+          'Hehehe! Stop it, that tickles my tummy! 😂🐻',
+          'Hahahaha! You found my tickle spot! 🤣✨',
+          'Tee-hee-hee! Pip loves tickles! 😆💛',
+        ];
+        setSpeech(phrases[Math.floor(Math.random() * phrases.length)]);
+        playGiggleSound();
+      }
+
+      function spawnSoapBubbles(cx, cy, count = 28) {
+        for (let i = 0; i < count; i++) {
+          soapBubbles.push({
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy + (Math.random() - 0.5) * 50,
+            r: 5 + Math.random() * 11,
+            vy: -0.7 - Math.random() * 1.3,
+            vx: (Math.random() - 0.5) * 0.9,
+            wobble: Math.random() * Math.PI * 2,
+            life: 1.0,
+          });
+        }
+      }
+
+      function spawnConfetti(cx, cy, count = 45) {
+        const colors = ['#ff6f91', '#ffca3a', '#58c27d', '#4db8e8', '#9b7ede'];
+        for (let i = 0; i < count; i++) {
+          confettiParticles.push({
+            x: cx,
+            y: cy,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -4 - Math.random() * 7,
+            size: 6 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            life: 1.0,
+          });
+        }
+      }
+
+      function launchTreatToPip(treat) {
+        if (appState.activeRoom === 'stickerbook') {
+          switchRoom('bathroom');
+        }
+        const rect = bg2dCanvas.getBoundingClientRect();
+        const startX = rect.width * 0.88;
+        const startY = rect.height * 0.82;
+        flyingTreats.push({
+          emoji: treat.emoji,
+          name: treat.name,
+          startX,
+          startY,
+          progress: 0,
+        });
+      }
+
+      function awardStarsAndLog(starsEarned, label, unlockSticker = false) {
+        appState.stars += starsEarned;
+        let bonusMsg = '';
+        if (unlockSticker) {
+          const locked = STICKER_CATALOG.filter((s) => !appState.unlockedStickers.includes(s.id));
+          if (locked.length > 0) {
+            const pick = locked[Math.floor(Math.random() * locked.length)];
+            appState.unlockedStickers.push(pick.id);
+            bonusMsg = ` + Mystery Sticker ${pick.emoji} ${pick.name}!`;
+          }
+        }
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        appState.logs.unshift(`${timeStr} — ${label} (+${starsEarned} ⭐${bonusMsg})`);
+        if (appState.logs.length > 25) appState.logs.pop();
+
+        saveState();
+        updateAllUI();
+        playChime([523.25, 659.25, 783.99, 1046.5]);
+        spawnConfetti(pipCurX, pipCurY - 40, 55);
+        showToast(`Awesome! +${starsEarned} ⭐${bonusMsg}`);
+      }
+
+      // 8. Storybook Watercolor & Gouache Room Scenes
+      function drawWatercolorTextureOverlay(ctx, w, h) {
+        ctx.save();
+        const washes = [
+          { x: w * 0.16, y: h * 0.18, r: w * 0.22, color: 'rgba(255, 250, 235, 0.16)' },
+          { x: w * 0.82, y: h * 0.22, r: w * 0.24, color: 'rgba(130, 155, 132, 0.08)' },
+          { x: w * 0.5, y: h * 0.48, r: w * 0.35, color: 'rgba(255, 244, 214, 0.14)' },
+        ];
+        washes.forEach((wash) => {
+          const g = ctx.createRadialGradient(wash.x, wash.y, 8, wash.x, wash.y, wash.r);
+          g.addColorStop(0, wash.color);
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(wash.x, wash.y, wash.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.strokeStyle = 'rgba(110, 96, 78, 0.035)';
+        ctx.lineWidth = 1.5;
+        for (let y = 12; y < h * 0.72; y += 18) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y + ((y % 36 === 0) ? 2 : -2));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawVintageBotanicalWallpaper(ctx, w, maxY, motifTint) {
+        ctx.save();
+        const stepX = 88;
+        const stepY = 76;
+        for (let row = 0; row * stepY < maxY; row++) {
+          const offsetX = (row % 2) * (stepX * 0.5);
+          for (let col = -1; col * stepX < w + stepX; col++) {
+            const cx = col * stepX + offsetX + 34;
+            const cy = row * stepY + 34;
+            if (cy > maxY - 12) continue;
+
+            ctx.strokeStyle = motifTint || 'rgba(92, 122, 95, 0.16)';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + 12);
+            ctx.quadraticCurveTo(cx - 3, cy, cx + 2, cy - 11);
+            ctx.stroke();
+
+            ctx.fillStyle = motifTint || 'rgba(104, 136, 106, 0.15)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 5, cy + 3, 4.2, 2.1, -0.5, 0, Math.PI * 2);
+            ctx.ellipse(cx + 6, cy - 2, 4.2, 2.1, 0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(248, 224, 210, 0.34)';
+            ctx.beginPath();
+            ctx.arc(cx + 2, cy - 12, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(232, 190, 120, 0.36)';
+            ctx.beginPath();
+            ctx.arc(cx + 2, cy - 12, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawCottageWindowWithDaylight(ctx, w, h, winX, winY, winW, winH, beamSpread = 1.45) {
+        ctx.save();
+        const skyGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
+        skyGrad.addColorStop(0, '#d5eefc');
+        skyGrad.addColorStop(0.55, '#eef8ff');
+        skyGrad.addColorStop(1, '#fff6dc');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(winX, winY, winW, winH);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        ctx.arc(winX + winW * 0.3, winY + winH * 0.28, winW * 0.12, 0, Math.PI * 2);
+        ctx.arc(winX + winW * 0.42, winY + winH * 0.25, winW * 0.15, 0, Math.PI * 2);
+        ctx.arc(winX + winW * 0.55, winY + winH * 0.29, winW * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a7cf96';
+        ctx.beginPath();
+        ctx.ellipse(winX + winW * 0.32, winY + winH * 0.96, winW * 0.58, winH * 0.24, 0, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#8eb97e';
+        ctx.beginPath();
+        ctx.ellipse(winX + winW * 0.74, winY + winH * 0.98, winW * 0.54, winH * 0.2, 0, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 252, 244, 0.62)';
+        ctx.beginPath();
+        ctx.moveTo(winX, winY);
+        ctx.lineTo(winX + winW * 0.26, winY);
+        ctx.quadraticCurveTo(winX + winW * 0.14, winY + winH * 0.55, winX, winY + winH * 0.88);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(winX + winW, winY);
+        ctx.lineTo(winX + winW * 0.74, winY);
+        ctx.quadraticCurveTo(winX + winW * 0.86, winY + winH * 0.55, winX + winW, winY + winH * 0.88);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#9b6b43';
+        ctx.lineWidth = 7;
+        ctx.strokeRect(winX, winY, winW, winH);
+
+        ctx.strokeStyle = '#b48358';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(winX + winW / 2, winY);
+        ctx.lineTo(winX + winW / 2, winY + winH);
+        ctx.moveTo(winX, winY + winH * 0.48);
+        ctx.lineTo(winX + winW, winY + winH * 0.48);
+        ctx.stroke();
+
+        ctx.fillStyle = '#a9774c';
+        ctx.strokeStyle = '#7b502c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(winX - 8, winY + winH - 2, winW + 16, 11, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(71, 51, 37, 0.12)';
+        ctx.fillRect(winX - 5, winY + winH + 9, winW + 10, 6);
+
+        const beamGrad = ctx.createLinearGradient(winX + winW / 2, winY + winH, winX + winW / 2, h * 0.94);
+        beamGrad.addColorStop(0, 'rgba(255, 248, 214, 0.34)');
+        beamGrad.addColorStop(0.65, 'rgba(255, 245, 200, 0.14)');
+        beamGrad.addColorStop(1, 'rgba(255, 245, 200, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(winX, winY + winH);
+        ctx.lineTo(winX + winW, winY + winH);
+        ctx.lineTo(winX + winW * beamSpread, h * 0.94);
+        ctx.lineTo(winX - winW * (beamSpread - 1), h * 0.94);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWarmPaintedWainscoting(ctx, w, h, topY, floorY, panelFill, trimStroke) {
+        ctx.save();
+        ctx.fillStyle = panelFill;
+        ctx.fillRect(0, topY, w, floorY - topY);
+
+        ctx.strokeStyle = 'rgba(130, 115, 95, 0.13)';
+        ctx.lineWidth = 1.2;
+        for (let x = 24; x < w; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x, topY + 6);
+          ctx.lineTo(x, floorY - 12);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#f9f3e6';
+        ctx.fillRect(0, topY - 4, w, 8);
+        ctx.fillRect(0, floorY - 14, w, 14);
+
+        ctx.strokeStyle = trimStroke;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, topY - 4);
+        ctx.lineTo(w, topY - 4);
+        ctx.moveTo(0, topY + 4);
+        ctx.lineTo(w, topY + 4);
+        ctx.moveTo(0, floorY - 14);
+        ctx.lineTo(w, floorY - 14);
+        ctx.moveTo(0, floorY);
+        ctx.lineTo(w, floorY);
+        ctx.stroke();
+
+        const baseShadow = ctx.createLinearGradient(0, floorY, 0, floorY + 18);
+        baseShadow.addColorStop(0, 'rgba(75, 58, 40, 0.18)');
+        baseShadow.addColorStop(1, 'rgba(75, 58, 40, 0)');
+        ctx.fillStyle = baseShadow;
+        ctx.fillRect(0, floorY, w, 18);
+        ctx.restore();
+      }
+
+      function drawStorybookRoomBase(ctx, w, h, wallTheme, floorTheme) {
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        wallGrad.addColorStop(0, wallTheme ? wallTheme.top : '#cfe0cd');
+        wallGrad.addColorStop(1, wallTheme ? wallTheme.panel : '#bfd3be');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h * 0.72);
+
+        drawVintageBotanicalWallpaper(ctx, w, h * 0.56, 'rgba(84, 114, 88, 0.18)');
+        drawWatercolorTextureOverlay(ctx, w, h);
+
+        drawWarmPaintedWainscoting(ctx, w, h, h * 0.55, h * 0.71, '#f4ecdc', '#cbbca4');
+
+        const floorY = h * 0.71;
+        const floorH = h - floorY;
+        const plankRows = 5;
+        const rowH = floorH / plankRows;
+        for (let r = 0; r < plankRows; r++) {
+          ctx.fillStyle =
+            r % 2 === 0
+              ? floorTheme
+                ? floorTheme.plankA
+                : '#dfb078'
+              : floorTheme
+              ? floorTheme.plankB
+              : '#d39f63';
+          ctx.fillRect(0, floorY + r * rowH, w, rowH + 1);
+          ctx.strokeStyle = floorTheme ? floorTheme.line : '#b57e43';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, floorY + r * rowH);
+          ctx.lineTo(w, floorY + r * rowH);
+          ctx.stroke();
+        }
+
+        drawCottageWindowWithDaylight(ctx, w, h, w * 0.4, h * 0.08, w * 0.2, h * 0.32, 1.48);
+      }
+
+      function drawBathroomScene(ctx, w, h) {
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.71);
+        wallGrad.addColorStop(0, '#d2e2cf');
+        wallGrad.addColorStop(0.65, '#c1d5bf');
+        wallGrad.addColorStop(1, '#b5cbb3');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h * 0.71);
+
+        drawVintageBotanicalWallpaper(ctx, w, h * 0.55, 'rgba(82, 112, 86, 0.2)');
+        drawWatercolorTextureOverlay(ctx, w, h);
+
+        const floorY = h * 0.71;
+        drawWarmPaintedWainscoting(ctx, w, h, h * 0.55, floorY, '#f5ede0', '#c8b89e');
+
+        const floorH = h - floorY;
+        const rows = 5;
+        const cols = 10;
+        const rowH = floorH / rows;
+        for (let r = 0; r < rows; r++) {
+          const y0 = floorY + r * rowH;
+          const y1 = y0 + rowH;
+          const t0 = r / rows;
+          const t1 = (r + 1) / rows;
+          const spread0 = 1 + t0 * 0.28;
+          const spread1 = 1 + t1 * 0.28;
+
+          for (let c = -1; c <= cols; c++) {
+            const u0 = c / cols - 0.5;
+            const u1 = (c + 1) / cols - 0.5;
+            const x00 = w * 0.5 + u0 * w * spread0;
+            const x10 = w * 0.5 + u1 * w * spread0;
+            const x11 = w * 0.5 + u1 * w * spread1;
+            const x01 = w * 0.5 + u0 * w * spread1;
+
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#f7f0e2' : '#e6d7be';
+            ctx.beginPath();
+            ctx.moveTo(x00, y0);
+            ctx.lineTo(x10, y0);
+            ctx.lineTo(x11, y1);
+            ctx.lineTo(x01, y1);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(175, 155, 128, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        }
+
+        drawCottageWindowWithDaylight(ctx, w, h, w * 0.41, h * 0.08, w * 0.19, h * 0.32, 1.52);
+
+        // Classic White Porcelain Toilet / Toddler Potty (Left side)
+        const px = w * 0.21;
+        const py = h * 0.72;
+        ctx.save();
+        ctx.translate(px, py);
+
+        ctx.fillStyle = 'rgba(71, 55, 38, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(6, 4, 42, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fcfbf7';
+        ctx.strokeStyle = '#9e9282';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-34, -86, 42, 52, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3efe6';
+        ctx.beginPath();
+        ctx.roundRect(-37, -92, 48, 9, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#cfd6de';
+        ctx.strokeStyle = '#6f7882';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(4, -76, 14, 6, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5f1e8';
+        ctx.strokeStyle = '#9e9282';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-14, -22, 34, 24, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(8, -24, 34, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e7f2f8';
+        ctx.beginPath();
+        ctx.ellipse(9, -35, 32, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // White Porcelain Pedestal Sink & Framed Oval Mirror (Right side)
+        const sx = w * 0.79;
+        const sy = h * 0.72;
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        ctx.fillStyle = 'rgba(71, 55, 38, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(4, -152, 39, 51, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a9774c';
+        ctx.strokeStyle = '#78502e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, -154, 38, 50, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const mirrorGrad = ctx.createLinearGradient(-28, -196, 28, -112);
+        mirrorGrad.addColorStop(0, '#eef9ff');
+        mirrorGrad.addColorStop(0.5, '#d8eef9');
+        mirrorGrad.addColorStop(1, '#f7fcff');
+        ctx.fillStyle = mirrorGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, -154, 31, 43, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-14, -178);
+        ctx.lineTo(-4, -134);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(71, 55, 38, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 32, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f6f2e9';
+        ctx.strokeStyle = '#9e9282';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-14, -72, 28, 73, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(0, -76, 46, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ebf3f7';
+        ctx.beginPath();
+        ctx.ellipse(0, -77, 34, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#7c8691';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -82);
+        ctx.lineTo(0, -104);
+        ctx.arc(-8, -104, 8, 0, Math.PI, true);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#dfe6ed';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-1, -83);
+        ctx.lineTo(-1, -103);
+        ctx.stroke();
+
+        ctx.fillStyle = '#cfd6de';
+        ctx.strokeStyle = '#6f7882';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(-15, -86, 4, 0, Math.PI * 2);
+        ctx.arc(15, -86, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e79aa8';
+        ctx.strokeStyle = '#9c5b68';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(24, -95, 13, 17, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBedroomScene(ctx, w, h) {
+        const wallTheme = BEDROOM_WALLS.find((x) => x.id === appState.bedroomWall) || BEDROOM_WALLS[0];
+        const floorTheme = BEDROOM_FLOORS.find((x) => x.id === appState.bedroomFloor) || BEDROOM_FLOORS[0];
+        drawStorybookRoomBase(ctx, w, h, wallTheme, floorTheme);
+      }
+
+      function getDecorBaseAnchor(cat, w, h) {
+        if (cat === 'bed') return { x: w * 0.21, y: h * 0.63 };
+        if (cat === 'rug') return { x: w * 0.5, y: h * 0.83 };
+        if (cat === 'chair') return { x: w * 0.79, y: h * 0.64 };
+        return { x: w * 0.78, y: h * 0.81 };
+      }
+
+      function drawBedroomDecorItem(ctx, cat, itemId, w, h) {
+        if (!itemId) return;
+        const anchor = getDecorBaseAnchor(cat, w, h);
+        const tr = getTransformForAsset(itemId, cat);
+        const x = anchor.x + (tr.x || 0);
+        const y = anchor.y + (tr.y || 0);
+        const depthScale = 1 + (tr.z || 0) * 0.0022;
+        const sc = (tr.scale || 1) * depthScale;
+        const rotRad = (((tr.rot || 0) + (tr.rotZ || 0)) * Math.PI) / 180;
+        const tiltY = Math.cos(((tr.rotX || 0) * Math.PI) / 180);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotRad);
+        ctx.scale(sc, sc * Math.max(0.25, tiltY));
+
+        const customList = appState.customDecorLibrary[cat] || [];
+        const customObj = customList.find((c) => c.id === itemId);
+        if (customObj && customDecorImagesCache[itemId]) {
+          const img = customDecorImagesCache[itemId];
+          const maxDim = cat === 'rug' ? 195 : cat === 'bed' ? 185 : 135;
+          const ratio = Math.min(maxDim / (img.width || 1), maxDim / (img.height || 1));
+          const dw = img.width * ratio;
+          const dh = img.height * ratio;
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        }
+
+        ctx.restore();
+      }
+
+      // 9. Uploaded Dress-Up Rendering on Pip (Using each item's individually saved transform)
+      function drawDressUpItems(ctx, cx, cy, scale, behindPip) {
+        const activeId = appState.activeCustomDressUpId;
+        if (!activeId) return;
+        const asset = customDressUpAssetsCache[activeId];
+        if (!asset) return;
+
+        const dTr = getTransformForAsset(activeId, 'dressup');
+        const isBehind = (dTr.z || 0) <= 0;
+        if (behindPip !== isBehind) return;
+
+        const dX = cx + (dTr.x || 0) * scale;
+        const dY = cy + (dTr.y || 0) * scale;
+        const dSc = (dTr.scale || 1) * scale;
+        const rotX = ((dTr.rotX || 0) * Math.PI) / 180;
+        const rotY = ((dTr.rot || 0) * Math.PI) / 180;
+        const rotZ = ((dTr.rotZ || 0) * Math.PI) / 180;
+        const tiltY = Math.cos(rotX);
+
+        if (asset.type === '2d' && asset.img) {
+          ctx.save();
+          ctx.translate(dX, dY);
+          ctx.rotate(rotY + rotZ);
+          ctx.scale(1, Math.max(0.25, tiltY));
+          const dw = 120 * dSc;
+          const dh = (asset.img.height / (asset.img.width || 1)) * dw;
+          ctx.drawImage(asset.img, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        } else if (asset.type === '3d' && asset.zData) {
+          const size = Math.max(32, Math.round(150 * dSc));
+          const imgCanvas = renderGlbWithZBuffer(
+            asset.zData,
+            size,
+            size,
+            rotX,
+            rotY,
+            rotZ,
+            asset.cache
+          );
+          if (imgCanvas) {
+            ctx.drawImage(imgCanvas, dX - size / 2, dY - size / 2, size, size);
+          }
+        }
+      }
+
+      // 10. Built-In 2D Pip Character
+      function drawBuiltinPip2D(ctx, cx, cy, scale, rot, action) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = 'rgba(71, 51, 37, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(0, 74, 48, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#c88349';
+        ctx.strokeStyle = '#6e421f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 24, 42, 48, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5cfa3';
+        ctx.beginPath();
+        ctx.ellipse(0, 28, 25, 31, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#c88349';
+        ctx.beginPath();
+        ctx.ellipse(-20, 66, 14, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(20, 66, 14, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const armWave =
+          action === 'washing'
+            ? Math.sin(performance.now() * 0.025) * 0.45
+            : action === 'dancing'
+            ? Math.sin(performance.now() * 0.015) * 0.6
+            : action === 'tickled'
+            ? Math.sin(performance.now() * 0.035) * 0.75
+            : 0;
+        ctx.save();
+        ctx.translate(-38, 12);
+        ctx.rotate(action === 'tickled' ? -0.9 + armWave : 0.4 + armWave);
+        ctx.beginPath();
+        ctx.ellipse(0, 14, 11, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(38, 12);
+        ctx.rotate(action === 'tickled' ? 0.9 - armWave : -0.4 - armWave);
+        ctx.beginPath();
+        ctx.ellipse(0, 14, 11, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#c88349';
+        ctx.beginPath();
+        ctx.arc(-28, -56, 14, 0, Math.PI * 2);
+        ctx.arc(28, -56, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5cfa3';
+        ctx.beginPath();
+        ctx.arc(-28, -56, 7, 0, Math.PI * 2);
+        ctx.arc(28, -56, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#c88349';
+        ctx.beginPath();
+        ctx.arc(0, -32, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f7dec0';
+        ctx.beginPath();
+        ctx.ellipse(0, -23, 18, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2d1c10';
+        if (action === 'tickled') {
+          ctx.strokeStyle = '#2d1c10';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(-13, -36, 5, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(13, -36, 5, Math.PI, 0);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(-13, -36, 4.2, 0, Math.PI * 2);
+          ctx.arc(13, -36, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-14.5, -37.5, 1.6, 0, Math.PI * 2);
+          ctx.arc(11.5, -37.5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#4a2b14';
+        ctx.beginPath();
+        ctx.ellipse(0, -27, 6.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#4a2b14';
+        ctx.lineWidth = 2.6;
+        if (action === 'eating') {
+          ctx.fillStyle = '#ff6f91';
+          ctx.beginPath();
+          ctx.arc(0, -18, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (action === 'tickled') {
+          ctx.fillStyle = '#ff6f91';
+          ctx.beginPath();
+          ctx.arc(0, -20, 8.5, 0, Math.PI);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, -21, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = action === 'tickled' ? 'rgba(255, 100, 130, 0.65)' : 'rgba(255, 125, 145, 0.45)';
+        ctx.beginPath();
+        ctx.arc(-22, -26, 6, 0, Math.PI * 2);
+        ctx.arc(22, -26, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 11. Interactive Sticker Book Canvas
+      let selectedPlacedStickerUid = null;
+      let draggingPlacedSticker = null;
+
+      function renderStickerBookPage() {
+        const rect = stageViewport.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(240, Math.floor(rect.height));
+        if (stickerBookCanvas.width !== w || stickerBookCanvas.height !== h) {
+          stickerBookCanvas.width = w;
+          stickerBookCanvas.height = h;
+        }
+        const ctx = stickerBookCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = '#d98a4e';
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = 16;
+        const pageW = (w - pad * 2) / 2;
+        const pageH = h - pad * 2;
+        const bgColors = {
+          sunny: ['#fffdf5', '#fff5d6'],
+          meadow: ['#f3fdf6', '#dcfce7'],
+          space: ['#1e1b4b', '#312e81'],
+          rainbow: ['#fff0f6', '#e7f5ff'],
+        };
+        const pair = bgColors[appState.stickerBookBg] || bgColors.sunny;
+
+        ctx.fillStyle = pair[0];
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, pageW, pageH, [18, 4, 4, 18]);
+        ctx.fill();
+
+        ctx.fillStyle = pair[1];
+        ctx.beginPath();
+        ctx.roundRect(pad + pageW, pad, pageW, pageH, [4, 18, 18, 4]);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(71, 51, 37, 0.25)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w / 2, pad);
+        ctx.lineTo(w / 2, h - pad);
+        ctx.stroke();
+
+        ctx.fillStyle = appState.stickerBookBg === 'space' ? '#ffd43b' : '#755b48';
+        ctx.font = 'bold 16px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText("My Potty Super-Star Sticker Book ✨", pad + pageW / 2, pad + 28);
+
+        appState.placedStickers.forEach((ps) => {
+          const def = STICKER_CATALOG.find((s) => s.id === ps.stickerId);
+          if (!def) return;
+          const sx = ps.x * w;
+          const sy = ps.y * h;
+          const sz = 44 * (ps.scale || 1);
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          if (ps.uid === selectedPlacedStickerUid) {
+            ctx.strokeStyle = '#4db8e8';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.arc(0, 0, sz * 0.68, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.font = `${Math.round(sz)}px Fredoka, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(def.emoji, 0, 0);
+          ctx.restore();
+        });
+      }
+
+      // 12. Main Render Loop (60fps)
+      function mainRenderLoop(now) {
+        if (pipAction !== 'idle' && pipAction !== 'sitting' && now > pipActionUntil) {
+          pipAction = 'idle';
+        }
+
+        if (pipAction === 'sitting') {
+          const secs = Math.floor((now - sitStartTime) / 1000);
+          const timerEl = document.getElementById('sittingTimerText');
+          if (timerEl) timerEl.textContent = `Sitting nicely for ${secs}s...`;
+        }
+
+        if (appState.activeRoom === 'stickerbook') {
+          renderStickerBookPage();
+        } else {
+          const rect = stageViewport.getBoundingClientRect();
+          const w = Math.max(300, Math.floor(rect.width));
+          const h = Math.max(240, Math.floor(rect.height));
+          if (bg2dCanvas.width !== w || bg2dCanvas.height !== h) {
+            bg2dCanvas.width = w;
+            bg2dCanvas.height = h;
+          }
+          const ctx = bg2dCanvas.getContext('2d');
+          ctx.clearRect(0, 0, w, h);
+
+          if (appState.activeRoom === 'bathroom') {
+            drawBathroomScene(ctx, w, h);
+          } else {
+            drawBedroomScene(ctx, w, h);
+          }
+
+          const pipTr = appState.transforms.pip || { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 };
+          let targetX = w * 0.5 + (pipTr.x || 0);
+          let targetY = h * 0.65 + (pipTr.y || 0);
+          let wobbleRot = (((pipTr.rot || 0) + (pipTr.rotZ || 0)) * Math.PI) / 180;
+
+          if (appState.activeRoom === 'bathroom') {
+            if (pipAction === 'sitting') {
+              targetX = w * 0.255;
+              targetY = h * 0.59;
+            } else if (pipAction === 'washing') {
+              targetX = w * 0.64;
+              targetY = h * 0.64;
+              if (Math.random() < 0.22) spawnSoapBubbles(targetX + 25, targetY - 25, 2);
+            }
+          }
+
+          if (pipAction === 'dancing') {
+            targetY += Math.abs(Math.sin(now * 0.008)) * -22;
+            wobbleRot = Math.sin(now * 0.012) * 0.14;
+          } else if (pipAction === 'eating') {
+            targetY += Math.abs(Math.sin(now * 0.018)) * -10;
+            wobbleRot = Math.sin(now * 0.02) * 0.07;
+          } else if (pipAction === 'tickled') {
+            targetY += Math.abs(Math.sin(now * 0.024)) * -14;
+            wobbleRot = Math.sin(now * 0.032) * 0.18;
+          }
+
+          pipCurX += (targetX - pipCurX) * 0.16;
+          pipCurY += (targetY - pipCurY) * 0.16;
+
+          const pipZ = pipTr.z || 0;
+          const pipScale = pipTr.scale || 1;
+          const depthScale = 1 + pipZ * 0.0022;
+          const rotXRad = ((pipTr.rotX || 0) * Math.PI) / 180;
+          const rotYRad = ((pipTr.rot || 0) * Math.PI) / 180;
+          const rotZRad = ((pipTr.rotZ || 0) * Math.PI) / 180;
+
+          // Z-depth sorted bedroom furniture behind Pip
+          const decorKeys = ['bed', 'rug', 'chair', 'toy'];
+          if (appState.activeRoom === 'bedroom') {
+            decorKeys.forEach((cat) => {
+              const activeDecorId = appState.bedroomDecor[cat];
+              if (!activeDecorId) return;
+              const dz = getTransformForAsset(activeDecorId, cat).z || 0;
+              if (dz <= pipZ) {
+                drawBedroomDecorItem(ctx, cat, activeDecorId, w, h);
+              }
+            });
+          }
+
+          // Dress-up items behind Pip (e.g., butterfly wings)
+          drawDressUpItems(ctx, pipCurX, pipCurY, pipScale * depthScale, true);
+
+          // Sync WebGL 3D Pip if available
+          if (webglSupported && renderer && scene && camera && pipRootGroup) {
+            const use3D = appState.pipRenderMode === '3d' && (customPipMesh || customEatingPipMesh || customTickledPipMesh);
+            webglCanvas.style.display = use3D ? 'block' : 'none';
+            if (use3D) {
+              if (webglCanvas.width !== w || webglCanvas.height !== h) {
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+              }
+              const isEatingNow = pipAction === 'eating' && customEatingPipMesh;
+              const isTickledNow = pipAction === 'tickled' && customTickledPipMesh;
+              if (customPipMesh) customPipMesh.visible = !isEatingNow && !isTickledNow;
+              if (customEatingPipMesh) customEatingPipMesh.visible = !!isEatingNow;
+              if (customTickledPipMesh) customTickledPipMesh.visible = !!isTickledNow && !isEatingNow;
+
+              const ndcX = ((pipCurX / w) * 2 - 1) * 3.1;
+              const ndcY = (-(pipCurY / h) * 2 + 1) * 1.9;
+              pipRootGroup.position.set(ndcX, ndcY, pipZ * 0.015);
+              pipRootGroup.scale.setScalar(pipScale * depthScale);
+              pipRootGroup.rotation.set(rotXRad, rotYRad + wobbleRot, rotZRad);
+              renderer.render(scene, camera);
+            }
+          }
+
+          // Render 2D Pip or Software Z-Buffer 3D Pip
+          if (appState.pipRenderMode === '2d' && customPip2DImage) {
+            ctx.save();
+            ctx.translate(pipCurX, pipCurY);
+            ctx.rotate(wobbleRot);
+            const dw = 175 * pipScale * depthScale;
+            const dh = (customPip2DImage.height / (customPip2DImage.width || 1)) * dw;
+            ctx.drawImage(customPip2DImage, -dw / 2, -dh / 2, dw, dh);
+            ctx.restore();
+          } else if (
+            appState.pipRenderMode === '3d' &&
+            !webglSupported &&
+            (pipSoftwareZBufferData || eatingPipSoftwareZBufferData || tickledPipSoftwareZBufferData)
+          ) {
+            const isEatingNow = pipAction === 'eating' && eatingPipSoftwareZBufferData;
+            const isTickledNow = pipAction === 'tickled' && tickledPipSoftwareZBufferData;
+            const activeZData = isEatingNow
+              ? eatingPipSoftwareZBufferData
+              : isTickledNow
+              ? tickledPipSoftwareZBufferData
+              : pipSoftwareZBufferData;
+            const activeCache = isEatingNow
+              ? lastEatingZBufferCache
+              : isTickledNow
+              ? lastTickledZBufferCache
+              : lastZBufferCache;
+            const size = Math.round(250 * pipScale * depthScale);
+            const imgCanvas = renderGlbWithZBuffer(
+              activeZData,
+              size,
+              size,
+              rotXRad,
+              rotYRad + wobbleRot,
+              rotZRad,
+              activeCache
+            );
+            if (imgCanvas) {
+              ctx.drawImage(imgCanvas, pipCurX - size / 2, pipCurY - size * 0.56, size, size);
+            }
+          } else if (appState.pipRenderMode !== '3d' || !webglSupported) {
+            drawBuiltinPip2D(ctx, pipCurX, pipCurY, pipScale * depthScale, wobbleRot, pipAction);
+          }
+
+          // Dress-up items in front of Pip
+          drawDressUpItems(ctx, pipCurX, pipCurY, pipScale * depthScale, false);
+
+          // Bedroom decor items in front of Pip (z > pipZ)
+          if (appState.activeRoom === 'bedroom') {
+            decorKeys.forEach((cat) => {
+              const activeDecorId = appState.bedroomDecor[cat];
+              if (!activeDecorId) return;
+              const dz = getTransformForAsset(activeDecorId, cat).z || 0;
+              if (dz > pipZ) {
+                drawBedroomDecorItem(ctx, cat, activeDecorId, w, h);
+              }
+            });
+          }
+
+          // Flying Treats Animation
+          for (let i = flyingTreats.length - 1; i >= 0; i--) {
+            const ft = flyingTreats[i];
+            ft.progress += 0.045;
+            if (ft.progress >= 1) {
+              flyingTreats.splice(i, 1);
+              pipAction = 'eating';
+              pipActionUntil = performance.now() + 1900;
+              playChompSound();
+              setSpeech(`Yum-yum! That ${ft.name} was delicious! 😋✨`);
+              continue;
+            }
+            const t = ft.progress;
+            const fx = ft.startX + (pipCurX - ft.startX) * t;
+            const fy = ft.startY + (pipCurY - 25 - ft.startY) * t - Math.sin(t * Math.PI) * 95;
+            ctx.save();
+            ctx.font = '38px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ft.emoji, fx, fy);
+            ctx.restore();
+          }
+
+          // Soap Bubbles Animation
+          for (let i = soapBubbles.length - 1; i >= 0; i--) {
+            const b = soapBubbles[i];
+            b.wobble += 0.08;
+            b.x += b.vx + Math.sin(b.wobble) * 0.6;
+            b.y += b.vy;
+            b.life -= 0.008;
+            if (b.life <= 0) {
+              soapBubbles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, b.life);
+            ctx.fillStyle = 'rgba(205, 243, 255, 0.55)';
+            ctx.strokeStyle = '#7cd4f7';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.beginPath();
+            ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Confetti Particles
+          for (let i = confettiParticles.length - 1; i >= 0; i--) {
+            const c = confettiParticles[i];
+            c.x += c.vx;
+            c.y += c.vy;
+            c.vy += 0.28;
+            c.rot += 0.12;
+            c.life -= 0.015;
+            if (c.life <= 0) {
+              confettiParticles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, c.life);
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+            ctx.restore();
+          }
+        }
+
+        // Render Parent Portal Live Preview when open
+        const portalModal = document.getElementById('parentPortalModal');
+        if (portalModal && portalModal.classList.contains('open')) {
+          renderPortalLivePreview();
+        }
+
+        requestAnimationFrame(mainRenderLoop);
+      }
+
+      // 13. Parent Portal Live Room Preview
+      let portalPreviewRoom = 'bedroom';
+
+      function renderPortalLivePreview() {
+        const wrap = portalPreviewCanvas.parentElement;
+        if (!wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(165, Math.floor(rect.height));
+        if (portalPreviewCanvas.width !== w || portalPreviewCanvas.height !== h) {
+          portalPreviewCanvas.width = w;
+          portalPreviewCanvas.height = h;
+        }
+        const ctx = portalPreviewCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        if (portalPreviewRoom === 'bathroom') {
+          drawBathroomScene(ctx, w, h);
+        } else {
+          drawBedroomScene(ctx, w, h);
+        }
+
+        const pipTr = appState.transforms.pip || { x: 0, y: 0, z: 0, scale: 1, rot: 0, rotX: 0, rotZ: 0 };
+        const scaleRatio = w / 720;
+        const px = w * 0.5 + (pipTr.x || 0) * scaleRatio;
+        const py = h * 0.65 + (pipTr.y || 0) * scaleRatio;
+        const pSc = (pipTr.scale || 1) * scaleRatio * (1 + (pipTr.z || 0) * 0.0022);
+        const rotRad = (((pipTr.rot || 0) + (pipTr.rotZ || 0)) * Math.PI) / 180;
+
+        if (portalPreviewRoom === 'bedroom') {
+          ['bed', 'rug', 'chair', 'toy'].forEach((cat) => {
+            const activeDecorId = appState.bedroomDecor[cat];
+            if (!activeDecorId) return;
+            if ((getTransformForAsset(activeDecorId, cat).z || 0) <= (pipTr.z || 0)) {
+              drawBedroomDecorItem(ctx, cat, activeDecorId, w, h);
+            }
+          });
+        }
+
+        drawDressUpItems(ctx, px, py, pSc, true);
+
+        if (appState.pipRenderMode === '2d' && customPip2DImage) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rotRad);
+          const dw = 175 * pSc;
+          const dh = (customPip2DImage.height / (customPip2DImage.width || 1)) * dw;
+          ctx.drawImage(customPip2DImage, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        } else if (appState.pipRenderMode === '3d' && pipSoftwareZBufferData) {
+          const size = Math.max(40, Math.round(250 * pSc));
+          const imgCanvas = renderGlbWithZBuffer(
+            pipSoftwareZBufferData,
+            size,
+            size,
+            ((pipTr.rotX || 0) * Math.PI) / 180,
+            ((pipTr.rot || 0) * Math.PI) / 180,
+            ((pipTr.rotZ || 0) * Math.PI) / 180,
+            null
+          );
+          if (imgCanvas) {
+            ctx.drawImage(imgCanvas, px - size / 2, py - size * 0.56, size, size);
+          }
+        } else {
+          drawBuiltinPip2D(ctx, px, py, pSc, rotRad, 'idle');
+        }
+
+        drawDressUpItems(ctx, px, py, pSc, false);
+
+        if (portalPreviewRoom === 'bedroom') {
+          ['bed', 'rug', 'chair', 'toy'].forEach((cat) => {
+            const activeDecorId = appState.bedroomDecor[cat];
+            if (!activeDecorId) return;
+            if ((getTransformForAsset(activeDecorId, cat).z || 0) > (pipTr.z || 0)) {
+              drawBedroomDecorItem(ctx, cat, activeDecorId, w, h);
+            }
+          });
+        }
+      }
+
+      // 14. Edge-Connected Light Background Removal for Uploaded 2D Images
+      function processImageWithTransparentWhite(dataUrl) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 512;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+
+            const bgR = d[0], bgG = d[1], bgB = d[2];
+            const bgLuma = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+
+            if (bgLuma > 215) {
+              const visited = new Uint8Array(w * h);
+              const queue = new Int32Array(w * h);
+              let head = 0, tail = 0;
+
+              function tryPush(x, y) {
+                if (x < 0 || x >= w || y < 0 || y >= h) return;
+                const idx = y * w + x;
+                if (visited[idx]) return;
+                const p = idx * 4;
+                const r = d[p], g = d[p + 1], b = d[p + 2];
+                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+                if (luma > 224 && diff < 85) {
+                  visited[idx] = 1;
+                  queue[tail++] = idx;
+                }
+              }
+
+              for (let x = 0; x < w; x++) {
+                tryPush(x, 0);
+                tryPush(x, h - 1);
+              }
+              for (let y = 0; y < h; y++) {
+                tryPush(0, y);
+                tryPush(w - 1, y);
+              }
+
+              while (head < tail) {
+                const idx = queue[head++];
+                d[idx * 4 + 3] = 0;
+                const x = idx % w;
+                const y = (idx - x) / w;
+                tryPush(x + 1, y);
+                tryPush(x - 1, y);
+                tryPush(x, y + 1);
+                tryPush(x, y - 1);
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+
+            resolve(c.toDataURL('image/png'));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      }
+
+      // 15. UI Rendering & Interactive Controls
+      let activeDecorCat = 'bed';
+      let arrangeMode = false;
+      let dragTarget = null;
+      let dragLastX = 0;
+      let dragLastY = 0;
+
+      function switchRoom(room) {
+        appState.activeRoom = room;
+        document.getElementById('tabBathroom').classList.toggle('active', room === 'bathroom');
+        document.getElementById('tabBedroom').classList.toggle('active', room === 'bedroom');
+        document.getElementById('tabStickerBook').classList.toggle('active', room === 'stickerbook');
+
+        const isSB = room === 'stickerbook';
+        bg2dCanvas.style.display = isSB ? 'none' : 'block';
+        if (webglSupported) {
+          webglCanvas.style.display = !isSB && appState.pipRenderMode === '3d' ? 'block' : 'none';
+        }
+        stickerBookCanvas.style.display = isSB ? 'block' : 'none';
+        document.getElementById('pipSpeechBubble').style.display = isSB ? 'none' : 'block';
+        document.getElementById('bedroomShopPanel').style.display = room === 'bedroom' ? 'block' : 'none';
+        document.getElementById('stickerBookToolbar').style.display = isSB ? 'block' : 'none';
+
+        if (room === 'bedroom') {
+          renderBedroomDecorShop();
+          setSpeech("Welcome to Pip's cozy bedroom! Spend stars to decorate! 🏡✨");
+        } else if (room === 'bathroom') {
+          setSpeech("Ready for potty time and handwashing! 🚽🧼");
+        }
+        saveState();
+      }
+
+      function renderBedroomDecorShop() {
+        const row = document.getElementById('decorItemsRow');
+        if (!row) return;
+        row.innerHTML = '';
+
+        if (activeDecorCat === 'wall') {
+          BEDROOM_WALLS.forEach((wall) => {
+            const unlocked = appState.unlockedWalls.includes(wall.id);
+            const selected = appState.bedroomWall === wall.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `decor-item-btn ${selected ? 'is-selected' : ''}`;
+            btn.innerHTML = `<span style="width:16px;height:16px;border-radius:50%;background:${wall.panel};border:1px solid #999;display:inline-block"></span>
+              <span>${wall.name}</span>
+              <span class="decor-cost-pill">${unlocked ? (selected ? 'Active' : 'Owned') : wall.cost + ' ⭐'}</span>`;
+            btn.onclick = () => {
+              if (!unlocked) {
+                if (appState.stars < wall.cost) return showToast(`Need ${wall.cost} ⭐!`);
+                appState.stars -= wall.cost;
+                appState.unlockedWalls.push(wall.id);
+              }
+              appState.bedroomWall = wall.id;
+              saveState();
+              updateAllUI();
+            };
+            row.appendChild(btn);
+          });
+          return;
+        }
+
+        if (activeDecorCat === 'floor') {
+          BEDROOM_FLOORS.forEach((fl) => {
+            const unlocked = appState.unlockedFloors.includes(fl.id);
+            const selected = appState.bedroomFloor === fl.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `decor-item-btn ${selected ? 'is-selected' : ''}`;
+            btn.innerHTML = `<span style="width:16px;height:16px;border-radius:50%;background:${fl.plankA};border:1px solid #855;display:inline-block"></span>
+              <span>${fl.name}</span>
+              <span class="decor-cost-pill">${unlocked ? (selected ? 'Active' : 'Owned') : fl.cost + ' ⭐'}</span>`;
+            btn.onclick = () => {
+              if (!unlocked) {
+                if (appState.stars < fl.cost) return showToast(`Need ${fl.cost} ⭐!`);
+                appState.stars -= fl.cost;
+                appState.unlockedFloors.push(fl.id);
+              }
+              appState.bedroomFloor = fl.id;
+              saveState();
+              updateAllUI();
+            };
+            row.appendChild(btn);
+          });
+          return;
+        }
+
+        // Dynamic buttons ONLY for uploaded 2D items in active category
+        const customs = appState.customDecorLibrary[activeDecorCat] || [];
+        if (customs.length === 0) {
+          const emptyMsg = document.createElement('span');
+          emptyMsg.style.cssText = 'font-size:0.84rem;color:var(--ink-soft);font-weight:700;padding:6px 4px;';
+          emptyMsg.textContent = 'No items uploaded for this category yet — upload images in the Parent Portal!';
+          row.appendChild(emptyMsg);
+          return;
+        }
+
+        customs.forEach((c) => {
+          const selected = appState.bedroomDecor[activeDecorCat] === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `decor-item-btn ${selected ? 'is-selected' : ''}`;
+          btn.innerHTML = `<span>🖼️</span>
+            <span>${c.label || 'Uploaded Item'}</span>
+            <span class="decor-cost-pill">${selected ? 'Placed' : 'Place'}</span>`;
+          btn.onclick = () => {
+            appState.bedroomDecor[activeDecorCat] = selected ? null : c.id;
+            getTransformForAsset(c.id, activeDecorCat);
+            syncTransformSliders();
+            saveState();
+            updateAllUI();
+          };
+          row.appendChild(btn);
+        });
+      }
+
+      function renderWardrobeAndTreats() {
+        const wGrid = document.getElementById('wardrobeGrid');
+        wGrid.innerHTML = '';
+
+        if (!appState.customDressUpItems.length) {
+          const emptyNote = document.createElement('div');
+          emptyNote.style.cssText = 'grid-column:1 / -1;font-size:0.82rem;color:var(--ink-soft);font-weight:700;';
+          emptyNote.textContent = 'Upload dress-up items in the Parent Portal to see them here!';
+          wGrid.appendChild(emptyNote);
+        } else {
+          appState.customDressUpItems.forEach((cItem) => {
+            const equipped = appState.activeCustomDressUpId === cItem.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `wardrobe-btn ${equipped ? 'equipped' : ''}`;
+            btn.innerHTML = `<span>🎩 ${cItem.name}</span><span>${equipped ? '✓' : '+'}</span>`;
+            btn.onclick = () => {
+              appState.activeCustomDressUpId = equipped ? null : cItem.id;
+              if (!equipped) {
+                getTransformForAsset(cItem.id, 'dressup');
+                document.getElementById('transformTargetSelect').value = 'dressup';
+              }
+              syncTransformSliders();
+              saveState();
+              renderWardrobeAndTreats();
+              updatePortalLists();
+            };
+            wGrid.appendChild(btn);
+          });
+        }
+
+        const tGrid = document.getElementById('treatsGrid');
+        tGrid.innerHTML = '';
+        TREATS_CATALOG.forEach((tr) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'treat-btn';
+          btn.innerHTML = `<span>${tr.emoji} ${tr.name}</span><span class="decor-cost-pill">${tr.cost} ⭐</span>`;
+          btn.onclick = () => {
+            if (appState.stars < tr.cost) {
+              showToast(`Earn ${tr.cost} ⭐ on the potty first!`);
+              return;
+            }
+            appState.stars -= tr.cost;
+            saveState();
+            updateAllUI();
+            launchTreatToPip(tr);
+          };
+          tGrid.appendChild(btn);
+        });
+      }
+
+      function renderStickersGrid() {
+        const grid = document.getElementById('stickerGrid');
+        grid.innerHTML = '';
+        STICKER_CATALOG.forEach((st) => {
+          const unlocked = appState.unlockedStickers.includes(st.id);
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = `sticker-slot ${unlocked ? 'unlocked' : 'locked'}`;
+          slot.title = unlocked ? `${st.name} — Tap to place in Sticker Book!` : `Locked: ${st.name} (3 ⭐)`;
+          slot.innerHTML = `<span>${st.emoji}</span>
+            <span style="font-size:0.65rem;font-weight:800">${unlocked ? 'Place' : '3 ⭐'}</span>`;
+          slot.onclick = () => {
+            if (!unlocked) {
+              if (appState.stars < 3) {
+                showToast('Poop on the potty or save 3 ⭐ to unlock!');
+                return;
+              }
+              appState.stars -= 3;
+              appState.unlockedStickers.push(st.id);
+              saveState();
+              updateAllUI();
+              showToast(`Unlocked ${st.emoji} ${st.name}!`);
+              return;
+            }
+            switchRoom('stickerbook');
+            const uid = 'ps_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            appState.placedStickers.push({
+              uid,
+              stickerId: st.id,
+              x: 0.25 + Math.random() * 0.5,
+              y: 0.28 + Math.random() * 0.45,
+              scale: 1,
+            });
+            selectedPlacedStickerUid = uid;
+            saveState();
+          };
+          grid.appendChild(slot);
+        });
+      }
+
+      function updatePortalLists() {
+        const logsBox = document.getElementById('recentLogsBox');
+        if (logsBox) {
+          logsBox.innerHTML = appState.logs.length
+            ? appState.logs.map((l) => `<div>• ${l}</div>`).join('')
+            : 'No attempts logged yet today.';
+        }
+
+        const decorList = document.getElementById('portalCustomDecorList');
+        if (decorList) {
+          decorList.innerHTML = '';
+          ['bed', 'rug', 'chair', 'toy'].forEach((cat) => {
+            (appState.customDecorLibrary[cat] || []).forEach((item) => {
+              const chip = document.createElement('span');
+              chip.className = 'decor-item-btn';
+              chip.style.fontSize = '0.78rem';
+              chip.innerHTML = `<span>${cat.toUpperCase()}: ${item.label}</span>
+                <button type="button" style="border:none;background:none;color:#d9486c;font-weight:900;cursor:pointer">✖</button>`;
+              chip.querySelector('button').onclick = async () => {
+                appState.customDecorLibrary[cat] = appState.customDecorLibrary[cat].filter((x) => x.id !== item.id);
+                if (appState.bedroomDecor[cat] === item.id) appState.bedroomDecor[cat] = null;
+                delete appState.itemTransforms[item.id];
+                delete customDecorImagesCache[item.id];
+                await deleteBinaryAsset(item.id);
+                saveState();
+                updateAllUI();
+              };
+              decorList.appendChild(chip);
+            });
+          });
+        }
+
+        const dressUpList = document.getElementById('portalCustomDressUpList');
+        if (dressUpList) {
+          dressUpList.innerHTML = '';
+          appState.customDressUpItems.forEach((item) => {
+            const isWearing = appState.activeCustomDressUpId === item.id;
+            const chip = document.createElement('span');
+            chip.className = `decor-item-btn ${isWearing ? 'is-selected' : ''}`;
+            chip.style.fontSize = '0.78rem';
+            chip.innerHTML = `<span style="cursor:pointer">🎩 ${item.name} (${item.type.toUpperCase()})</span>
+              <button type="button" style="border:none;background:none;color:#d9486c;font-weight:900;cursor:pointer">✖</button>`;
+            chip.querySelector('span').onclick = () => {
+              appState.activeCustomDressUpId = isWearing ? null : item.id;
+              document.getElementById('transformTargetSelect').value = 'dressup';
+              syncTransformSliders();
+              saveState();
+              updateAllUI();
+            };
+            chip.querySelector('button').onclick = async () => {
+              appState.customDressUpItems = appState.customDressUpItems.filter((x) => x.id !== item.id);
+              if (appState.activeCustomDressUpId === item.id) appState.activeCustomDressUpId = null;
+              delete appState.itemTransforms[item.id];
+              delete customDressUpAssetsCache[item.id];
+              await deleteBinaryAsset(item.id);
+              saveState();
+              updateAllUI();
+            };
+            dressUpList.appendChild(chip);
+          });
+        }
+      }
+
+      function syncTransformSliders() {
+        const targetSelect = document.getElementById('transformTargetSelect');
+        if (!targetSelect) return;
+        const target = targetSelect.value;
+        const tr = getTransformForTarget(target);
+        document.getElementById('sliderPosX').value = tr.x || 0;
+        document.getElementById('valPosX').textContent = Math.round(tr.x || 0);
+        document.getElementById('sliderPosY').value = tr.y || 0;
+        document.getElementById('valPosY').textContent = Math.round(tr.y || 0);
+        document.getElementById('sliderPosZ').value = tr.z || 0;
+        document.getElementById('valPosZ').textContent = Math.round(tr.z || 0);
+        document.getElementById('sliderScale').value = Math.round((tr.scale || 1) * 100);
+        document.getElementById('valScale').textContent = Math.round((tr.scale || 1) * 100) + '%';
+        document.getElementById('sliderRotX').value = tr.rotX || 0;
+        document.getElementById('valRotX').textContent = (tr.rotX || 0) + '°';
+        document.getElementById('sliderRot').value = tr.rot || 0;
+        document.getElementById('valRot').textContent = (tr.rot || 0) + '°';
+        document.getElementById('sliderRotZ').value = tr.rotZ || 0;
+        document.getElementById('valRotZ').textContent = (tr.rotZ || 0) + '°';
+      }
+
+      function updateAllUI() {
+        document.getElementById('headerStarCount').textContent = appState.stars;
+        document.getElementById('shopStarCount').textContent = appState.stars;
+        renderBedroomDecorShop();
+        renderWardrobeAndTreats();
+        renderStickersGrid();
+        updatePortalLists();
+      }
+
+      // 16. Bind All UI & Canvas Events
+      let currentMathAnswer = 12;
+
+      function bindAllEvents() {
+        // Room Tabs
+        document.getElementById('tabBathroom').onclick = () => switchRoom('bathroom');
+        document.getElementById('tabBedroom').onclick = () => switchRoom('bedroom');
+        document.getElementById('tabStickerBook').onclick = () => switchRoom('stickerbook');
+        document.getElementById('btnQuickOpenStickerBook').onclick = () => switchRoom('stickerbook');
+
+        // Sound Toggle
+        document.getElementById('btnMuteAudio').onclick = (e) => {
+          audioMuted = !audioMuted;
+          e.currentTarget.textContent = audioMuted ? '🔇 Muted' : '🔊 Sound On';
+        };
+
+        // Arrange Mode Toggle
+        document.getElementById('btnToggleArrange').onclick = (e) => {
+          arrangeMode = !arrangeMode;
+          document.getElementById('arrangeBadge').style.display = arrangeMode ? 'block' : 'none';
+          e.currentTarget.classList.toggle('btn-sun', arrangeMode);
+          e.currentTarget.classList.toggle('btn-cream', !arrangeMode);
+        };
+
+        // Stage pointer interaction (Arrange mode OR tapping Pip to tickle!)
+        bg2dCanvas.addEventListener('pointerdown', (e) => {
+          if (appState.activeRoom === 'stickerbook') return;
+          const rect = bg2dCanvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+
+          if (!arrangeMode) {
+            const distToPip = Math.hypot(px - pipCurX, py - pipCurY);
+            if (distToPip <= 95 * (appState.transforms.pip.scale || 1)) {
+              ticklePip();
+            }
+            return;
+          }
+
+          if (Math.hypot(px - pipCurX, py - pipCurY) < 85) {
+            dragTarget = 'pip';
+          } else if (appState.activeRoom === 'bedroom') {
+            ['toy', 'chair', 'bed', 'rug'].forEach((cat) => {
+              const activeId = appState.bedroomDecor[cat];
+              if (!activeId) return;
+              const anchor = getDecorBaseAnchor(cat, rect.width, rect.height);
+              const tr = getTransformForAsset(activeId, cat);
+              if (Math.hypot(px - (anchor.x + (tr.x || 0)), py - (anchor.y + (tr.y || 0))) < 85) {
+                dragTarget = cat;
+              }
+            });
+          }
+          dragLastX = px;
+          dragLastY = py;
+        });
+
+        bg2dCanvas.addEventListener('pointermove', (e) => {
+          if (!arrangeMode || !dragTarget) return;
+          const rect = bg2dCanvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          const tr = getTransformForTarget(dragTarget);
+          tr.x = (tr.x || 0) + (px - dragLastX);
+          tr.y = (tr.y || 0) + (py - dragLastY);
+          dragLastX = px;
+          dragLastY = py;
+          syncTransformSliders();
+          saveState();
+        });
+
+        window.addEventListener('pointerup', () => {
+          dragTarget = null;
+          draggingPlacedSticker = null;
+        });
+
+        bg2dCanvas.addEventListener(
+          'wheel',
+          (e) => {
+            if (!arrangeMode) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.06 : -0.06;
+            const target = dragTarget || 'pip';
+            const tr = getTransformForTarget(target);
+            tr.scale = Math.max(0.35, Math.min(2.4, (tr.scale || 1) + delta));
+            syncTransformSliders();
+            saveState();
+          },
+          { passive: false }
+        );
+
+        // Kid Action Buttons
+        document.getElementById('btnSitPotty').onclick = () => {
+          switchRoom('bathroom');
+          pipAction = 'sitting';
+          sitStartTime = performance.now();
+          document.getElementById('sittingBar').classList.add('visible');
+          document.getElementById('sittingStepDoneWrap').style.display = 'block';
+          document.getElementById('sittingStepOutcomeWrap').style.display = 'none';
+          setSpeech("I'm sitting on the potty and listening to my body! 🚽✨");
+          playChime([440, 554.37]);
+        };
+
+        document.getElementById('btnDoneSitting').onclick = () => {
+          document.getElementById('sittingStepDoneWrap').style.display = 'none';
+          document.getElementById('sittingStepOutcomeWrap').style.display = 'flex';
+          setSpeech('Great job sitting! What happened on the potty? 🌟');
+        };
+
+        document.getElementById('btnOutcomeTried').onclick = () => {
+          pipAction = 'idle';
+          document.getElementById('sittingBar').classList.remove('visible');
+          awardStarsAndLog(1, 'Tried on the potty');
+          setSpeech('Trying is super awesome! Now let’s wash our hands! 🧼');
+        };
+
+        document.getElementById('btnOutcomePeed').onclick = () => {
+          pipAction = 'idle';
+          document.getElementById('sittingBar').classList.remove('visible');
+          awardStarsAndLog(2, 'Peed on the potty');
+          setSpeech('Hooray, you peed in the potty! Time to wash hands! 🧼⭐');
+        };
+
+        document.getElementById('btnOutcomePooped').onclick = () => {
+          pipAction = 'idle';
+          document.getElementById('sittingBar').classList.remove('visible');
+          awardStarsAndLog(3, 'Pooped on the potty', true);
+          setSpeech('SUPER POTTY HERO! You pooped in the potty! 🎉🏆');
+        };
+
+        document.getElementById('btnWashHands').onclick = () => {
+          switchRoom('bathroom');
+          pipAction = 'washing';
+          pipActionUntil = performance.now() + 3600;
+          spawnSoapBubbles(bg2dCanvas.width * 0.68, bg2dCanvas.height * 0.56, 34);
+          setSpeech('Scrub-a-dub-dub with bubbly soap and water! 🧼🫧');
+          playChime([587.33, 659.25, 783.99]);
+        };
+
+        document.getElementById('btnDance').onclick = () => {
+          pipAction = 'dancing';
+          pipActionUntil = performance.now() + 3000;
+          spawnConfetti(pipCurX, pipCurY - 50, 32);
+          setSpeech('Wiggle, bounce, and do the Happy Potty Dance! 🎶🐻');
+          playChime([523.25, 659.25, 783.99, 659.25, 1046.5]);
+        };
+
+        document.getElementById('btnReadBook').onclick = () => {
+          const stories = [
+            '📖 "When my tummy feels full or wiggly, I pause my toys and walk to the potty!"',
+            '📖 "Sitting calmly on the potty helps my body relax—even just trying earns a star!"',
+            '📖 "Flush, wash hands with bubbly soap, and dry—now I am ready to play again!"',
+          ];
+          setSpeech(stories[Math.floor(Math.random() * stories.length)]);
+          playChime([493.88, 587.33, 659.25]);
+        };
+
+        // Decor Category Tabs
+        document.querySelectorAll('#decorCategoryTabs .decor-cat-btn').forEach((btn) => {
+          btn.onclick = () => {
+            document.querySelectorAll('#decorCategoryTabs .decor-cat-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeDecorCat = btn.dataset.cat;
+            renderBedroomDecorShop();
+          };
+        });
+
+        // Sticker Book Controls & Dragging
+        document.querySelectorAll('[data-sb-bg]').forEach((btn) => {
+          btn.onclick = () => {
+            document.querySelectorAll('[data-sb-bg]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            appState.stickerBookBg = btn.dataset.sbBg;
+            saveState();
+          };
+        });
+
+        document.getElementById('btnStickerBigger').onclick = () => {
+          const st = appState.placedStickers.find((s) => s.uid === selectedPlacedStickerUid);
+          if (st) {
+            st.scale = Math.min(2.5, (st.scale || 1) + 0.2);
+            saveState();
+          }
+        };
+
+        document.getElementById('btnStickerSmaller').onclick = () => {
+          const st = appState.placedStickers.find((s) => s.uid === selectedPlacedStickerUid);
+          if (st) {
+            st.scale = Math.max(0.4, (st.scale || 1) - 0.2);
+            saveState();
+          }
+        };
+
+        document.getElementById('btnClearStickerPage').onclick = () => {
+          appState.placedStickers = [];
+          selectedPlacedStickerUid = null;
+          saveState();
+        };
+
+        stickerBookCanvas.addEventListener('pointerdown', (e) => {
+          const rect = stickerBookCanvas.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width;
+          const ny = (e.clientY - rect.top) / rect.height;
+          for (let i = appState.placedStickers.length - 1; i >= 0; i--) {
+            const ps = appState.placedStickers[i];
+            if (Math.hypot(nx - ps.x, ny - ps.y) < 0.08) {
+              selectedPlacedStickerUid = ps.uid;
+              draggingPlacedSticker = ps;
+              return;
+            }
+          }
+          selectedPlacedStickerUid = null;
+        });
+
+        stickerBookCanvas.addEventListener('pointermove', (e) => {
+          if (!draggingPlacedSticker) return;
+          const rect = stickerBookCanvas.getBoundingClientRect();
+          draggingPlacedSticker.x = Math.max(0.06, Math.min(0.94, (e.clientX - rect.left) / rect.width));
+          draggingPlacedSticker.y = Math.max(0.1, Math.min(0.92, (e.clientY - rect.top) / rect.height));
+          saveState();
+        });
+
+        // Reminder Modal
+        document.getElementById('btnTriggerReminder').onclick = () => {
+          document.getElementById('reminderModal').classList.add('open');
+        };
+        document.getElementById('btnReminderGoPotty').onclick = () => {
+          document.getElementById('reminderModal').classList.remove('open');
+          document.getElementById('btnSitPotty').click();
+        };
+        document.getElementById('btnReminderSnooze').onclick = () => {
+          document.getElementById('reminderModal').classList.remove('open');
+          showToast('⏰ We will check in again in 5 minutes!');
+        };
+
+        // Parent Portal Modal & Math Gate
+        document.getElementById('btnOpenParentPortal').onclick = () => {
+          const a = 4 + Math.floor(Math.random() * 8);
+          const b = 3 + Math.floor(Math.random() * 8);
+          currentMathAnswer = a + b;
+          document.getElementById('parentMathPrompt').textContent = `What is ${a} + ${b}?`;
+          document.getElementById('parentMathInput').value = '';
+          document.getElementById('parentGateError').textContent = '';
+          document.getElementById('parentGateBox').style.display = 'block';
+          document.getElementById('parentUnlockedContent').style.display = 'none';
+          document.getElementById('parentPortalModal').classList.add('open');
+        };
+
+        document.getElementById('btnCloseParentPortal').onclick = () => {
+          document.getElementById('parentPortalModal').classList.remove('open');
+        };
+
+        document.getElementById('btnVerifyParentGate').onclick = () => {
+          const val = parseInt(document.getElementById('parentMathInput').value, 10);
+          if (val === currentMathAnswer) {
+            document.getElementById('parentGateBox').style.display = 'none';
+            document.getElementById('parentUnlockedContent').style.display = 'block';
+            syncTransformSliders();
+            updatePortalLists();
+          } else {
+            document.getElementById('parentGateError').textContent = 'Oops, try that math problem again!';
+          }
+        };
+
+        // Daycare & Bonus Stars
+        document.getElementById('btnDaycareTried').onclick = () => awardStarsAndLog(1, 'Daycare: Tried on potty');
+        document.getElementById('btnDaycarePeed').onclick = () => awardStarsAndLog(2, 'Daycare: Peed on potty');
+        document.getElementById('btnDaycarePooped').onclick = () =>
+          awardStarsAndLog(3, 'Daycare: Pooped on potty', true);
+
+        document.querySelectorAll('.portal-bonus-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const amt = parseInt(btn.dataset.bonus, 10) || 1;
+            awardStarsAndLog(amt, 'Parent bonus stars');
+          };
+        });
+
+        document.getElementById('btnAwardCustomBonus').onclick = () => {
+          const amt = Math.max(1, parseInt(document.getElementById('customBonusStarsInput').value, 10) || 1);
+          awardStarsAndLog(amt, 'Parent custom bonus');
+        };
+
+        // Upload Idle 3D Pip .glb
+        document.getElementById('inputUploadPipGlb').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const buf = await file.arrayBuffer();
+          const ok = await parseAndMountPipGlb(buf, false);
+          if (ok) {
+            appState.hasCustomPipGlb = true;
+            appState.pipRenderMode = '3d';
+            await saveBinaryAsset('custom_pip_glb', buf);
+            saveState();
+          }
+          e.target.value = '';
+        });
+
+        // Upload Eating 3D Pip .glb
+        document.getElementById('inputUploadEatingPipGlb').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const buf = await file.arrayBuffer();
+          const ok = await parseAndMountEatingPipGlb(buf, false);
+          if (ok) {
+            appState.hasCustomEatingPipGlb = true;
+            await saveBinaryAsset('custom_eating_pip_glb', buf);
+            saveState();
+          }
+          e.target.value = '';
+        });
+
+        // Upload Tickled 3D Pip .glb
+        document.getElementById('inputUploadTickledPipGlb').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const buf = await file.arrayBuffer();
+          const ok = await parseAndMountTickledPipGlb(buf, false);
+          if (ok) {
+            appState.hasCustomTickledPipGlb = true;
+            await saveBinaryAsset('custom_tickled_pip_glb', buf);
+            saveState();
+          }
+          e.target.value = '';
+        });
+
+        // Upload 2D Pip Image
+        document.getElementById('inputUploadPip2D').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const cleanUrl = await processImageWithTransparentWhite(reader.result);
+            const img = new Image();
+            img.onload = async () => {
+              customPip2DImage = img;
+              appState.hasCustomPip2D = true;
+              appState.pipRenderMode = '2d';
+              await saveBinaryAsset('custom_pip_2d', cleanUrl);
+              saveState();
+              showToast('🖼️ Custom 2D Pip uploaded & saved!');
+            };
+            img.src = cleanUrl;
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        // Reset Built-In Pip
+        document.getElementById('btnResetPipModel').addEventListener('click', async () => {
+          appState.pipRenderMode = 'builtin';
+          appState.hasCustomPipGlb = false;
+          appState.hasCustomEatingPipGlb = false;
+          appState.hasCustomTickledPipGlb = false;
+          appState.hasCustomPip2D = false;
+          customPipMesh = null;
+          pipSoftwareZBufferData = null;
+          customEatingPipMesh = null;
+          eatingPipSoftwareZBufferData = null;
+          customTickledPipMesh = null;
+          tickledPipSoftwareZBufferData = null;
+          customPip2DImage = null;
+          await deleteBinaryAsset('custom_pip_glb');
+          await deleteBinaryAsset('custom_eating_pip_glb');
+          await deleteBinaryAsset('custom_tickled_pip_glb');
+          await deleteBinaryAsset('custom_pip_2d');
+          saveState();
+          showToast('🐻 Reset to built-in storybook Pip!');
+        });
+
+        document.getElementById('btnSelectPipTransform').onclick = () => {
+          document.getElementById('transformTargetSelect').value = 'pip';
+          syncTransformSliders();
+        };
+
+        // Upload Custom 2D Room Decor
+        document.getElementById('inputUploadDecor2D').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          const cat = document.getElementById('portalDecorCategorySelect').value;
+          const customLabel = document.getElementById('customDecorLabelInput').value.trim();
+
+          for (const file of files) {
+            const rawUrl = await new Promise((res) => {
+              const r = new FileReader();
+              r.onload = () => res(r.result);
+              r.readAsDataURL(file);
+            });
+            const cleanUrl = await processImageWithTransparentWhite(rawUrl);
+            const id = 'cdecor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const label = customLabel || file.name.replace(/\.[^.]+$/, '');
+            const img = new Image();
+            img.src = cleanUrl;
+            customDecorImagesCache[id] = img;
+
+            appState.customDecorLibrary[cat].push({ id, label });
+            appState.bedroomDecor[cat] = id;
+            appState.itemTransforms[id] = getDefaultTransformForTarget(cat);
+            await saveBinaryAsset(id, cleanUrl);
+          }
+
+          document.getElementById('customDecorLabelInput').value = '';
+          document.getElementById('transformTargetSelect').value = cat;
+          syncTransformSliders();
+          saveState();
+          updateAllUI();
+          showToast('🏡 Custom room decor uploaded & saved!');
+          e.target.value = '';
+        });
+
+        // Upload Custom 2D or 3D Dress-Up Asset (Each retains its own saved position, scale & rotation)
+        document.getElementById('inputUploadDressUpAsset').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const label =
+            document.getElementById('customDressUpName').value.trim() || file.name.replace(/\.[^.]+$/, '');
+
+          if (file.name.toLowerCase().endsWith('.glb') || file.name.toLowerCase().endsWith('.gltf')) {
+            const buf = await file.arrayBuffer();
+            const loader = new THREE.GLTFLoader();
+            loader.parse(buf, '', async (gltf) => {
+              normalizeModelToUnitBox(gltf.scene, 1.35);
+              const zData = extractWireframePolygonsFromGltf(gltf.scene);
+              const id = 'cdu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+              customDressUpAssetsCache[id] = {
+                type: '3d',
+                zData,
+                cache: { key: '', canvas: null },
+              };
+              appState.customDressUpItems.push({ id, name: label, type: '3d' });
+              appState.activeCustomDressUpId = id;
+              appState.itemTransforms[id] = getDefaultTransformForTarget('dressup');
+              document.getElementById('transformTargetSelect').value = 'dressup';
+              syncTransformSliders();
+              await saveBinaryAsset(id, buf);
+              saveState();
+              updateAllUI();
+              showToast(`🎩 3D Dress-Up "${label}" uploaded & saved!`);
+            });
+          } else {
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const cleanUrl = await processImageWithTransparentWhite(reader.result);
+              const img = new Image();
+              img.onload = async () => {
+                const id = 'cdu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+                customDressUpAssetsCache[id] = { type: '2d', img };
+                appState.customDressUpItems.push({ id, name: label, type: '2d' });
+                appState.activeCustomDressUpId = id;
+                appState.itemTransforms[id] = getDefaultTransformForTarget('dressup');
+                document.getElementById('transformTargetSelect').value = 'dressup';
+                syncTransformSliders();
+                await saveBinaryAsset(id, cleanUrl);
+                saveState();
+                updateAllUI();
+                showToast(`🎩 2D Dress-Up "${label}" uploaded & saved!`);
+              };
+              img.src = cleanUrl;
+            };
+            reader.readAsDataURL(file);
+          }
+          document.getElementById('customDressUpName').value = '';
+          e.target.value = '';
+        });
+
+        // Portal Preview Room Toggle & 7-Axis Sliders
+        document.getElementById('btnPreviewRoomBedroom').onclick = (e) => {
+          portalPreviewRoom = 'bedroom';
+          e.currentTarget.classList.add('active');
+          document.getElementById('btnPreviewRoomBathroom').classList.remove('active');
+        };
+        document.getElementById('btnPreviewRoomBathroom').onclick = (e) => {
+          portalPreviewRoom = 'bathroom';
+          e.currentTarget.classList.add('active');
+          document.getElementById('btnPreviewRoomBedroom').classList.remove('active');
+        };
+
+        document.getElementById('transformTargetSelect').onchange = syncTransformSliders;
+
+        const sliderMap = [
+          ['sliderPosX', 'x', 'valPosX', ''],
+          ['sliderPosY', 'y', 'valPosY', ''],
+          ['sliderPosZ', 'z', 'valPosZ', ''],
+          ['sliderRotX', 'rotX', 'valRotX', '°'],
+          ['sliderRot', 'rot', 'valRot', '°'],
+          ['sliderRotZ', 'rotZ', 'valRotZ', '°'],
+        ];
+        sliderMap.forEach(([sliderId, prop, valId, suffix]) => {
+          document.getElementById(sliderId).addEventListener('input', (e) => {
+            const target = document.getElementById('transformTargetSelect').value;
+            const v = parseFloat(e.target.value) || 0;
+            const tr = getTransformForTarget(target);
+            tr[prop] = v;
+            document.getElementById(valId).textContent = v + suffix;
+            saveState();
+          });
+        });
+
+        document.getElementById('sliderScale').addEventListener('input', (e) => {
+          const target = document.getElementById('transformTargetSelect').value;
+          const pct = parseFloat(e.target.value) || 100;
+          const tr = getTransformForTarget(target);
+          tr.scale = pct / 100;
+          document.getElementById('valScale').textContent = pct + '%';
+          saveState();
+        });
+      }
+
+      // 17. Restore Persisted Custom 2D Decor & Dress-Up Assets & Boot App
+      async function restoreCustomUploadedAssets() {
+        for (const cat of ['bed', 'rug', 'chair', 'toy']) {
+          for (const item of appState.customDecorLibrary[cat] || []) {
+            const url = await loadBinaryAsset(item.id);
+            if (url) {
+              const img = new Image();
+              img.src = url;
+              customDecorImagesCache[item.id] = img;
+            }
+          }
+        }
+
+        for (const item of appState.customDressUpItems || []) {
+          const stored = await loadBinaryAsset(item.id);
+          if (!stored) continue;
+          if (item.type === '3d' && stored instanceof ArrayBuffer) {
+            const loader = new THREE.GLTFLoader();
+            loader.parse(stored, '', (gltf) => {
+              normalizeModelToUnitBox(gltf.scene, 1.35);
+              customDressUpAssetsCache[item.id] = {
+                type: '3d',
+                zData: extractWireframePolygonsFromGltf(gltf.scene),
+                cache: { key: '', canvas: null },
+              };
+            });
+          } else if (typeof stored === 'string') {
+            const img = new Image();
+            img.src = stored;
+            customDressUpAssetsCache[item.id] = { type: '2d', img };
+          }
+        }
+      }
+
+      initThreeStage();
+      bindAllEvents();
+      updateAllUI();
+      restoreCustomUploadedAssets();
+      switchRoom(appState.activeRoom || 'bathroom');
+      requestAnimationFrame(mainRenderLoop);
+    </script>
+  </body>
+</html>
