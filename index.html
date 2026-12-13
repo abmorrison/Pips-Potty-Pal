@@ -3830,7 +3830,7 @@
         });
 
         // Upload Eating 3D Pip .glb
-        document.getElementById('inputUploadEatingPipGlb').addEventListener('change', async (e) => {
+        document.getElementById('inputUploadEatingPipGlb')?.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           if (!file) return;
           const buf = await file.arrayBuffer();
@@ -3844,7 +3844,7 @@
         });
 
         // Upload Tickled 3D Pip .glb
-        document.getElementById('inputUploadTickledPipGlb').addEventListener('change', async (e) => {
+        document.getElementById('inputUploadTickledPipGlb')?.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           if (!file) return;
           const buf = await file.arrayBuffer();
@@ -3858,7 +3858,7 @@
         });
 
         // Upload 2D Pip Image
-        document.getElementById('inputUploadPip2D').addEventListener('change', async (e) => {
+        document.getElementById('inputUploadPip2D')?.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
@@ -3880,7 +3880,7 @@
         });
 
         // Reset Built-In Pip
-        document.getElementById('btnResetPipModel').addEventListener('click', async () => {
+        document.getElementById('btnResetPipModel')?.addEventListener('click', async () => {
           appState.pipRenderMode = 'builtin';
           appState.hasCustomPipGlb = false;
           appState.hasCustomEatingPipGlb = false;
@@ -3907,7 +3907,7 @@
         };
 
         // Upload Custom 2D Room Decor
-        document.getElementById('inputUploadDecor2D').addEventListener('change', async (e) => {
+        document.getElementById('inputUploadDecor2D')?.addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []);
           if (!files.length) return;
           const cat = document.getElementById('portalDecorCategorySelect').value;
@@ -3942,7 +3942,7 @@
         });
 
         // Upload Custom 2D or 3D Dress-Up Asset (Each retains its own saved position, scale & rotation)
-        document.getElementById('inputUploadDressUpAsset').addEventListener('change', async (e) => {
+        document.getElementById('inputUploadDressUpAsset')?.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           if (!file) return;
           const label =
@@ -4019,7 +4019,7 @@
           ['sliderRotZ', 'rotZ', 'valRotZ', '°'],
         ];
         sliderMap.forEach(([sliderId, prop, valId, suffix]) => {
-          document.getElementById(sliderId).addEventListener('input', (e) => {
+          document.getElementById(sliderId)?.addEventListener('input', (e) => {
             const target = document.getElementById('transformTargetSelect').value;
             const v = parseFloat(e.target.value) || 0;
             const tr = getTransformForTarget(target);
@@ -4029,7 +4029,7 @@
           });
         });
 
-        document.getElementById('sliderScale').addEventListener('input', (e) => {
+        document.getElementById('sliderScale')?.addEventListener('input', (e) => {
           const target = document.getElementById('transformTargetSelect').value;
           const pct = parseFloat(e.target.value) || 100;
           const tr = getTransformForTarget(target);
