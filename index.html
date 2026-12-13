@@ -1163,12 +1163,21 @@
         pipIdleGlb: null,    // e.g. './pip-idle.glb'
         pipEatingGlb: null,  // e.g. './pip-eating.glb'
         pipTickledGlb: null, // e.g. './pip-tickled.glb'
-        pip2dImage: null,    // e.g. './pip.png'
+        pip2dImage: './pip-idle.png',                // Standing / Idle Pip
+        pipEating2dImage: './pip-eating.png_nobg',   // Swaps in when Pip eats a treat
+        pipTickled2dImage: './pip-laughing.png_nobg', // Swaps in when you tap/tickle Pip'
 
         // Optional Dress-Up items in your GitHub repo:
-        // Example: { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: './wings.png' },
-        // Example: { id: 'repo_crown', name: 'Princess Crown', type: '3d', url: './crown.glb' },
-        dressUpItems: [],
+        // Example: { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: 'pip-wings.png' },
+        // Example: { id: 'repo_crown', name: 'Princess Crown', type: '2d', url: 'pip-crown.png' },
+        dressUpItems: [
+          { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: './pip-wings.png' },
+          { id: 'repo_crown', name: 'Gold Crown', type: '2d', url: './pip-crown.png' },
+          { id: 'repo_unicorn_horn', name: 'Unicorn Horn', type: '2d', url: './pip-unicorn-horn.png' },
+          { id: 'repo_bow', name: 'Pretty Bow', type: '2d', url: './pip-bow.png' },
+          { id: 'repo_star_glasses', name: 'Star Glasses', type: '2d', url: './pip-star-glasses.png' },
+          { id: 'repo_heart_glasses', name: 'Heart Glasses', type: '2d', url: './pip-heart-glasses.png' },
+        ],
 
         // Optional Bedroom Decor items in your GitHub repo:
         // Example: { id: 'repo_bed1', label: 'Cozy Bear Bed', url: './bed.png' }
@@ -1178,9 +1187,21 @@
     { id: 'repo_bed2', label: 'Cloud Bed', url: './pip-cloud-bed.png' },
     { id: 'repo_bed3', label: 'Bunkbeds', url: './pip-bunkbeds.png' },
   ],
-          rug: [],
-          chair: [],
-          toy: [],
+          rug: [
+            { id: 'repo_rug1', label: 'Heart Rug', url: './pip-heart-rug.png' },
+            { id: 'repo_rug2', label: 'Cloud Rug', url: './pip-cloud-rug.png' },
+            { id: 'repo_rug3', label: 'Rainbow Rug', url: './pip-rainbow-rug.png' },
+          ],
+          chair: [
+            { id: 'repo_chair1', label: 'Beanbag Chair', url: './pip-beanbag.png' },
+            { id: 'repo_chair2', label: 'Green Pouf', url: './pip-pouf.png' },
+            { id: 'repo_chair3', label: 'Purple Rocker', url: './pip-rocking-chair.png' },
+          ],
+          toy: [
+            { id: 'repo_toy1', label: 'Unicorn Plush', url: './pip-plush.png' },
+            { id: 'repo_toy2', label: 'Dollhouse', url: './pip-dollhouse.png' },
+            { id: 'repo_toy3', label: 'Blocks', url: './pip-blocks.png' },
+          ],
         },
       };
 
