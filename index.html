@@ -1173,36 +1173,36 @@
         // Example: { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: 'pip-wings.png' },
         // Example: { id: 'repo_crown', name: 'Princess Crown', type: '2d', url: 'pip-crown.png' },
         dressUpItems: [
-          { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: './pip-wings.png' },
-          { id: 'repo_crown', name: 'Gold Crown', type: '2d', url: './pip-crown.png' },
-          { id: 'repo_unicorn_horn', name: 'Unicorn Horn', type: '2d', url: './pip-unicorn-horn.png' },
-          { id: 'repo_bow', name: 'Pretty Bow', type: '2d', url: './pip-bow.png' },
-          { id: 'repo_star_glasses', name: 'Star Glasses', type: '2d', url: './pip-star-glasses.png' },
-          { id: 'repo_heart_glasses', name: 'Heart Glasses', type: '2d', url: './pip-heart-glasses.png' },
+          { id: 'repo_wings', name: 'Butterfly Wings', type: '2d', url: './pip-wings.png', cost: 4 },
+          { id: 'repo_crown', name: 'Gold Crown', type: '2d', url: './pip-crown.png', cost: 3 },
+          { id: 'repo_unicorn_horn', name: 'Unicorn Horn', type: '2d', url: './pip-unicorn-horn.png', cost: 3 },
+          { id: 'repo_bow', name: 'Pretty Bow', type: '2d', url: './pip-bow.png', cost: 2 },
+          { id: 'repo_star_glasses', name: 'Star Glasses', type: '2d', url: './pip-star-glasses.png', cost: 4 },
+          { id: 'repo_heart_glasses', name: 'Heart Glasses', type: '2d', url: './pip-heart-glasses.png', cost: 3 },
         ],
 
         // Optional Bedroom Decor items in your GitHub repo:
         // Example: { id: 'repo_bed1', label: 'Cozy Bear Bed', url: './bed.png' }
         bedroomDecor: {
           bed: [
-    { id: 'repo_bed1', label: 'Canopy Bed', url: './pip-canopy-bed.png' },
-    { id: 'repo_bed2', label: 'Cloud Bed', url: './pip-cloud-bed.png' },
-    { id: 'repo_bed3', label: 'Bunkbeds', url: './pip-bunkbeds.png' },
+    { id: 'repo_bed1', label: 'Canopy Bed', url: './pip-canopy-bed.png', cost: 2 },
+    { id: 'repo_bed2', label: 'Cloud Bed', url: './pip-cloud-bed.png', cost: 3 },
+    { id: 'repo_bed3', label: 'Bunkbeds', url: './pip-bunkbeds.png', cost: 4 },
   ],
           rug: [
-            { id: 'repo_rug1', label: 'Heart Rug', url: './pip-heart-rug.png' },
-            { id: 'repo_rug2', label: 'Cloud Rug', url: './pip-cloud-rug.png' },
-            { id: 'repo_rug3', label: 'Rainbow Rug', url: './pip-rainbow-rug.png' },
+            { id: 'repo_rug1', label: 'Heart Rug', url: './pip-heart-rug.png', cost: 2 },
+            { id: 'repo_rug2', label: 'Cloud Rug', url: './pip-cloud-rug.png', cost: 3 },
+            { id: 'repo_rug3', label: 'Rainbow Rug', url: './pip-rainbow-rug.png', cost: 4 },
           ],
           chair: [
-            { id: 'repo_chair1', label: 'Beanbag Chair', url: './pip-beanbag.png' },
-            { id: 'repo_chair2', label: 'Green Pouf', url: './pip-pouf.png' },
-            { id: 'repo_chair3', label: 'Purple Rocker', url: './pip-rocking-chair.png' },
+            { id: 'repo_chair1', label: 'Beanbag Chair', url: './pip-beanbag.png', cost: 4 },
+            { id: 'repo_chair2', label: 'Green Pouf', url: './pip-pouf.png', cost: 2 },
+            { id: 'repo_chair3', label: 'Purple Rocker', url: './pip-rocking-chair.png', cost: 3 },
           ],
           toy: [
-            { id: 'repo_toy1', label: 'Unicorn Plush', url: './pip-plush.png' },
-            { id: 'repo_toy2', label: 'Dollhouse', url: './pip-dollhouse.png' },
-            { id: 'repo_toy3', label: 'Blocks', url: './pip-blocks.png' },
+            { id: 'repo_toy1', label: 'Unicorn Plush', url: './pip-plush.png', cost: 4 },
+            { id: 'repo_toy2', label: 'Dollhouse', url: './pip-dollhouse.png', cost: 2 },
+            { id: 'repo_toy3', label: 'Blocks', url: './pip-blocks.png', cost: 3 },
           ],
         },
       };
@@ -3331,16 +3331,29 @@
 
         customs.forEach((c) => {
           const selected = appState.bedroomDecor[activeDecorCat] === c.id;
+          const cost = c.cost || 3;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `decor-item-btn ${selected ? 'is-selected' : ''}`;
           btn.innerHTML = `<span>🖼️</span>
             <span>${c.label || 'Uploaded Item'}</span>
-            <span class="decor-cost-pill">${selected ? 'Placed' : 'Place'}</span>`;
+            <span class="decor-cost-pill">${selected ? 'Placed' : `⭐ ${cost}`}</span>`;
           btn.onclick = () => {
-            appState.bedroomDecor[activeDecorCat] = selected ? null : c.id;
-            getTransformForAsset(c.id, activeDecorCat);
-            syncTransformSliders();
+            if (selected) {
+              // Remove item for free
+              appState.bedroomDecor[activeDecorCat] = null;
+            } else {
+              // Charge stars every time a new item is placed!
+              if (appState.stars < cost) {
+                showToast(`Need ${cost} ⭐! Earn more stars on the potty!`);
+                return;
+              }
+              appState.stars -= cost;
+              appState.bedroomDecor[activeDecorCat] = c.id;
+              getTransformForAsset(c.id, activeDecorCat);
+              syncTransformSliders();
+              showToast(`✨ Placed ${c.label || 'item'} for ${cost} ⭐!`);
+            }
             saveState();
             updateAllUI();
           };
@@ -3352,34 +3365,54 @@
         const wGrid = document.getElementById('wardrobeGrid');
         wGrid.innerHTML = '';
 
-        if (!appState.customDressUpItems.length) {
+        const customs = appState.customDressUpItems || [];
+        if (customs.length === 0) {
           const emptyNote = document.createElement('div');
           emptyNote.style.cssText = 'grid-column:1 / -1;font-size:0.82rem;color:var(--ink-soft);font-weight:700;';
           emptyNote.textContent = 'Upload dress-up items in the Parent Portal to see them here!';
           wGrid.appendChild(emptyNote);
         } else {
-          appState.customDressUpItems.forEach((cItem) => {
-            const equipped = appState.activeCustomDressUpId === cItem.id;
+          customs.forEach((item) => {
+            const worn = (appState.equippedCustomDressUp || []).includes(item.id);
+            const cost = item.cost || 3;
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `wardrobe-btn ${equipped ? 'equipped' : ''}`;
-            btn.innerHTML = `<span>🎩 ${cItem.name}</span><span>${equipped ? '✓' : '+'}</span>`;
+            btn.className = `wardrobe-btn ${worn ? 'is-equipped' : ''}`;
+            btn.innerHTML = `<span>${item.type === '3d' ? '🧊' : '✨'}</span>
+              <span>${item.name || 'Dress-Up Item'}</span>
+              <span class="decor-cost-pill">${worn ? 'Wearing' : `⭐ ${cost}`}</span>`;
             btn.onclick = () => {
-              appState.activeCustomDressUpId = equipped ? null : cItem.id;
-              if (!equipped) {
-                getTransformForAsset(cItem.id, 'dressup');
-                document.getElementById('transformTargetSelect').value = 'dressup';
+              if (!Array.isArray(appState.equippedCustomDressUp)) {
+                appState.equippedCustomDressUp = [];
               }
-              syncTransformSliders();
+              if (worn) {
+                // Take off item for free (putting it back on later costs stars again!)
+                appState.equippedCustomDressUp = appState.equippedCustomDressUp.filter((id) => id !== item.id);
+              } else {
+                // Charge stars every time it is put on!
+                if (appState.stars < cost) {
+                  showToast(`Need ${cost} ⭐! Earn more stars on the potty!`);
+                  return;
+                }
+                appState.stars -= cost;
+                appState.equippedCustomDressUp.push(item.id);
+                if (typeof getTransformForAsset === 'function') {
+                  getTransformForAsset(item.id, 'dressup');
+                }
+                if (typeof syncTransformSliders === 'function') {
+                  syncTransformSliders();
+                }
+                showToast(`🎀 Put on ${item.name} for ${cost} ⭐!`);
+              }
               saveState();
-              renderWardrobeAndTreats();
-              updatePortalLists();
+              updateAllUI();
             };
             wGrid.appendChild(btn);
           });
         }
 
         const tGrid = document.getElementById('treatsGrid');
+
         tGrid.innerHTML = '';
         TREATS_CATALOG.forEach((tr) => {
           const btn = document.createElement('button');
@@ -4046,7 +4079,7 @@
           const repoList = (REPO_DEFAULT_ASSETS.bedroomDecor && REPO_DEFAULT_ASSETS.bedroomDecor[cat]) || [];
           for (const rItem of repoList) {
             if (!appState.customDecorLibrary[cat].some((x) => x.id === rItem.id)) {
-              appState.customDecorLibrary[cat].push({ id: rItem.id, label: rItem.label, isRepoAsset: true });
+              appState.customDecorLibrary[cat].push({ id: rItem.id, label: rItem.label, unlocked: false, cost: rItem.cost || 3, isRepoAsset: true });
             }
             const cleanUrl = await processImageWithTransparentWhite(rItem.url);
             const img = new Image();
@@ -4072,6 +4105,8 @@
               id: rDu.id,
               name: rDu.name,
               type: rDu.type,
+              unlocked: false,
+              cost: rDu.cost || 3,
               isRepoAsset: true,
             });
           }
