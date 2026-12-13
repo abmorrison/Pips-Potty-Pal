@@ -976,27 +976,29 @@
                 </div>
               </div>
 
-              <!-- Custom 3D .GLB Pip Character & 3D Dress-Up Uploads -->
+             <!-- Custom 2D Pip Character & Dress-Up Uploads -->
               <div class="portal-box">
-                <h3 style="margin: 0 0 8px; font-size: 1.08rem">🐻 Custom Pip Character &amp; Dress-Up (2D Image or 3D .glb)</h3>
+                <h3 style="margin: 0 0 8px; font-size: 1.08rem">🐻 Custom 2D Pip Character &amp; Dress-Up (.png)</h3>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px">
-                  <label class="btn-bubble btn-sky" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer">
-                    📂 Upload 3D Pip (.glb)
-                    <input id="inputUploadPipGlb" type="file" accept=".glb,.gltf" style="display: none" />
+                  <label class="btn-bubble btn-grass" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer" title="Default standing Pip">
+                    🖼️ Upload Standing 2D Pip (.png)
+                    <input id="inputUploadPip2D" type="file" accept="image/*" style="display: none" />
                   </label>
                   <label class="btn-bubble btn-berry" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer" title="Swaps in while Pip is eating treats">
                     😋 Upload Eating 2D Pip (.png)
-                    <input id="inputUploadEatingPip" type="file" accept=".png" style="display: none" />
+                    <input id="inputUploadEatingPip" type="file" accept="image/*" style="display: none" />
                   </label>
                   <label class="btn-bubble btn-sun" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer" title="Swaps in when Pip is tickled">
                     😂 Upload Tickled 2D Pip (.png)
-                    <input id="inputUploadTickledPip" type="file" accept=".png" style="display: none" />
-                  </label>
-                  <label class="btn-bubble btn-grass" style="font-size: 0.84rem; padding: 8px 13px; cursor: pointer">
-                    🖼️ Upload 2D Pip (Image)
-                    <input id="inputUploadPip2D" type="file" accept="image/*" style="display: none" />
+                    <input id="inputUploadTickledPip" type="file" accept="image/*" style="display: none" />
                   </label>
                   <button id="btnResetPipModel" type="button" class="btn-bubble btn-cream" style="font-size: 0.82rem; padding: 8px 11px">
+                    Reset Built-In Pip
+                  </button>
+                  <button id="btnSelectPipTransform" type="button" class="btn-bubble btn-sun" style="font-size: 0.82rem; padding: 8px 11px">
+                    🐻 Adjust Pip
+                  </button>
+                </div>
                     Reset Built-In Pip
                   </button>
                   <button id="btnSelectPipTransform" type="button" class="btn-bubble btn-sun" style="font-size: 0.82rem; padding: 8px 11px">
