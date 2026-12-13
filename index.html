@@ -3815,7 +3815,7 @@
         };
 
         // Upload Idle 3D Pip .glb
-        document.getElementById('inputUploadPipGlb').addEventListener('change', async (e) => {
+        document.getElementById('inputUploadPipGlb')?.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           if (!file) return;
           const buf = await file.arrayBuffer();
